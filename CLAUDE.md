@@ -35,40 +35,107 @@ Dev nhanh UI (không cần load vào Chrome): `npm run dev` → mở localhost (
 
 ## Cấu trúc thư mục (feature-based)
 
+App đã phát triển thành **dashboard nhiều widget**, không còn là app todo đơn lẻ.
+
 ```
 src/
 ├── main.tsx                          # mount React vào #root
-├── app.tsx                           # render <TodoPage />
-├── index.css                         # @import "tailwindcss" + background gradient
-├── components/button/                # shared Button (variant: primary|ghost|danger)
-├── utils/cn.ts                       # clsx + tailwind-merge
-└── features/todo/
-    ├── pages/todo-page.tsx           # layout chính + hàm groupTasks() chia 3 nhóm
-    ├── components/                    # greeting-clock, add-task-form, task-section, task-item
-    ├── hooks/use-tasks.ts            # load/add/toggle/delete + persist storage
-    ├── utils/task-storage.ts         # loadTasks/saveTasks (wrap chrome.storage.local + fallback)
-    ├── utils/task-date.ts            # getTodayIso/isToday/isOverdue/isUpcoming/formatDueDate
-    ├── constants/storage-keys.ts     # STORAGE_KEY = "tasks"
-    └── types/task.ts                 # interface Task
+├── app.tsx                           # render <DashboardPage />
+├── index.css                         # tokens (--brand, --brand-soft…), theme light/dark, calendar override
+├── components/                       # shared UI
+│   ├── button/                       # Button (variant: primary|ghost|danger)
+│   ├── chip/                         # Chip filter (dùng ở reminders/bookmarks filter)
+│   ├── icon-button/                  # nút icon vuông (edit/delete/nav)
+│   ├── widget-card/                  # khung card chung của mọi widget (title + icon + action)
+│   └── ui/                           # shadcn-style: dialog, popover, calendar, input, select…
+├── hooks/use-local-state.ts          # hook chung: load/persist 1 key + subscribe đồng bộ đa instance
+├── utils/                            # cn, date (ISO helpers), create-storage, calendar-month
+└── features/
+    ├── dashboard/                    # layout + tổng hợp
+    │   ├── pages/dashboard-page.tsx  # header + grid các widget; lazy-load settings modal
+    │   ├── components/               # greeting-header, alerts-widget (title "Quan trọng"), alert-item
+    │   ├── hooks/use-now.ts          # đồng hồ cập nhật mỗi phút (canh đầu phút)
+    │   └── utils/                    # greeting (emoji + text theo giờ), build-alerts, format-alert-date
+    ├── todo/                         # widget Todo (kanban)
+    │   ├── components/               # todo-widget, todo-toolbar, kanban-board/-column, task-card,
+    │   │                             #   task-form-modal, calendar-view, calendar-day-cell
+    │   ├── hooks/use-tasks.ts        # CRUD + group theo status + moveTask
+    │   ├── constants/kanban-columns.ts  # 4 cột + màu + STATUS_CHIP_CLASS
+    │   ├── utils/                    # task-storage, task-date, migrate-tasks
+    │   └── types/task.ts
+    ├── reminders/                    # widget "Nhắc lặp lại" (recurrence)
+    ├── habits/                       # widget "Thói quen" (danh sách tên, rename/delete)
+    ├── bookmarks/                    # widget "Bookmark" (filter theo category)
+    ├── settings/                     # modal cài đặt (tên, theme, accent, ảnh nền)
+    └── notes/                        # ⚠️ TỒN TẠI nhưng CHƯA mount vào dashboard-page
 ```
 
-## Data model
+Mọi storage đi qua `utils/create-storage.ts` (`createStorage<T>(key, fallback)`), wrap
+`chrome.storage.local` + fallback `localStorage`, và `subscribe()` để các widget dùng chung
+key tự đồng bộ khi 1 nơi save. Keys: `tasks`, `reminders`, `habits`, `bookmarks`, `notes`,
+`settings`. **Ngoại lệ:** trạng thái ẩn/hiện cột kanban lưu bằng `localStorage` trực tiếp
+trong `todo-widget.tsx` (key `hiddenKanbanColumns`) — không theo `create-storage`.
+
+## Widget trên dashboard
+
+- **Todo** (kanban): 4 cột Backlog / Todo / Doing / Done. **KHÔNG kéo-thả (drag & drop)** —
+  di chuyển task giữa các cột **thủ công** bằng nút `‹ ›` trên từng card (`moveTask` theo
+  `TASK_STATUS_ORDER`).
+  Toolbar có 2 view **Board / Lịch**, nút **Cột** (ẩn/hiện cột), nút **Thêm task**. Modal
+  task: mô tả, đánh dấu **Quan trọng**, **Phạm vi** (Tuần này / Tháng này) hoặc **ngày+giờ**
+  hết hạn. Task mới mặc định cột **Todo**.
+- **Quan trọng** (`alerts-widget`): tổng hợp từ tasks + reminders — task important/scope/sắp
+  tới hạn + reminder quá hạn/hôm nay. Nhãn ngày inline màu brand, badge (Quan trọng/Tuần
+  này/Nhắc…).
+- **Nhắc lặp lại** (reminders): lặp mỗi N ngày/tuần/tháng; tick "đã làm" đẩy sang lần kế,
+  **toggle được** (bỏ tick khôi phục `previousDueDate`). Filter **Tôi / Vợ / Con**, mặc định **Tôi**.
+- **Thói quen** (habits): danh sách tên + rename (double-click) / delete. *(Checkbox tick
+  hôm nay và streak 7-dot đã bị gỡ theo yêu cầu user.)*
+- **Bookmark**: filter **Daily / Study / Reading / Listening / Useful**, mặc định **Daily**;
+  hiện favicon theo URL.
+- **Cài đặt** (modal): tên hiển thị (`boardName`), theme **Sáng / Tối / Tự động** (auto =
+  6h–17h sáng, còn lại tối, tự đổi mỗi phút), màu chủ đạo (accent), ảnh nền.
+
+## Data model (các interface chính)
 
 ```ts
+// features/todo/types/task.ts
+type TaskStatus = "backlog" | "todo" | "doing" | "done";
+type TaskScope = "week" | "month" | null;
+type TaskView = "board" | "calendar";
 interface Task {
-  id: string;              // crypto.randomUUID()
-  title: string;
-  dueDate: string | null;  // "YYYY-MM-DD", null = không gắn ngày
-  isDone: boolean;
-  createdAt: string;       // ISO datetime
-  completedAt: string | null;
+  id: string; title: string; description: string;
+  dueDate: string | null;   // "YYYY-MM-DD"
+  dueTime: string | null;   // "HH:mm"
+  status: TaskStatus; important: boolean; scope: TaskScope;
+  createdAt: string; completedAt: string | null;
 }
+
+// features/reminders/types/reminder.ts
+interface Reminder {
+  id: string; title: string;
+  person: "me" | "wife" | "child";
+  interval: number; unit: "day" | "week" | "month";
+  nextDueDate: string; lastCompletedDate: string | null;
+  previousDueDate: string | null;   // để bỏ tick khôi phục đúng ngày
+  createdAt: string;
+}
+
+// features/bookmarks/types/bookmark.ts
+type BookmarkCategory = "daily" | "study" | "reading" | "listening" | "entertainment";
+interface Bookmark { id: string; name: string; url: string; category: BookmarkCategory; }
+
+// features/habits/types/habit.ts
+interface Habit { id: string; name: string; completedDates: string[]; }
+// ⚠️ completedDates còn trong type (giữ data cũ) nhưng UI không còn dùng.
+
+// features/settings/types/settings.ts
+type ThemeMode = "light" | "dark" | "auto";
+interface Settings { boardName: string; theme: ThemeMode; accentColor: AccentColorKey; background: string; }
 ```
 
-Phân loại (trong `todo-page.tsx > groupTasks`):
-- **Hôm nay:** chưa xong VÀ (dueDate hôm nay / quá hạn / null).
-- **Sắp tới:** chưa xong VÀ dueDate ở tương lai (sort tăng theo ngày).
-- **Đã xong:** `isDone === true` (sort theo `completedAt` giảm dần); section ẩn khi rỗng.
+> Lưu ý label bookmark ≠ key: `entertainment` hiển thị là **"Useful"** (chỉ đổi nhãn để
+> không mất data cũ). Xem `bookmarks/constants/categories.ts`.
 
 ## Quy ước code (BẮT BUỘC — theo global CLAUDE.md của user)
 
@@ -82,16 +149,31 @@ Phân loại (trong `todo-page.tsx > groupTasks`):
 - Barrel `index.ts` khai báo tên tường minh, không `export *`.
 - **Không tự ý commit/push** — đợi user xác nhận.
 
-## Trạng thái hiện tại (cập nhật 2026-06-14)
+## Trạng thái hiện tại (cập nhật 2026-08-19)
 
-✅ ĐÃ XONG — đã build pass, `tsc --noEmit` sạch, `dist/` có đủ index.html + assets + manifest.json:
-- Đồng hồ + lời chào theo giờ.
-- Thêm task (title + ngày), tick xong, xoá; quá hạn báo đỏ.
-- 3 section Hôm nay / Sắp tới / Đã xong; persist qua `chrome.storage.local`.
+✅ Build pass, `tsc --noEmit` sạch. Đã là git repo (remote `origin`, nhánh `master`,
+commit thẳng master theo thói quen repo). Đã có `README.md` cho người ngoài build & load.
 
-## TODO tiếp theo (chưa làm)
+Dashboard đầy đủ 5 widget: **Todo** (kanban board + lịch), **Quan trọng**, **Nhắc lặp
+lại**, **Thói quen**, **Bookmark**, cùng **header lời chào + đồng hồ** và **Cài đặt**
+(theme sáng/tối/tự động, accent, ảnh nền). Persist qua `chrome.storage.local`.
 
-- [ ] **Icon extension** — hiện chưa có; thêm `"icons"` vào manifest + file png 16/48/128.
-- [ ] Chưa phải git repo — chưa `git init`, chưa commit lần nào.
-- [ ] (Tùy chọn) theme sáng/tối, kéo-thả sắp xếp, edit task, nhắc nhở (notifications),
-      tag/độ ưu tiên, sync đa máy (`chrome.storage.sync`) hoặc backend, publish Chrome Web Store.
+## Nợ kỹ thuật / điểm cần biết
+
+- **`features/notes/`** đã code (widget + hook + storage) nhưng **chưa mount** vào
+  `dashboard-page.tsx`. Muốn bật thì thêm `<NotesWidget />` vào grid.
+- **`habits/utils/last-7-days.ts`** = dead code (không ai import). Xoá được.
+- **`Habit.completedDates`** giữ lại data cũ nhưng UI streak đã gỡ → field không dùng.
+- **Ẩn/hiện cột kanban** dùng `localStorage` trực tiếp + có **SVG inline** trong
+  `todo-toolbar.tsx` (vi phạm quy ước "không SVG inline"). Do user tự viết ở commit
+  trước, chưa refactor.
+- **Ẩn/hiện cột lưu localStorage** nên KHÔNG đồng bộ theo cơ chế `create-storage` như
+  các state khác; sẽ mất nếu Chrome dọn site data.
+
+## TODO tiếp theo (tùy chọn)
+
+- [ ] **Icon extension** — đã có `public/icons/*.png` cho UI, nhưng manifest chưa khai
+      `"icons"` 16/48/128 cho khay extension.
+- [ ] Mount hoặc xoá hẳn `features/notes/`.
+- [ ] Dọn nợ kỹ thuật ở trên (localStorage → create-storage, bỏ SVG inline).
+- [ ] (Xa hơn) kéo-thả sắp xếp task, sync đa máy (`chrome.storage.sync`), publish Web Store.
