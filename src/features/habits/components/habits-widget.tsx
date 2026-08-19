@@ -1,17 +1,10 @@
-import { useMemo } from "react";
 import { WidgetCard } from "../../../components/widget-card";
-import { getTodayIso } from "../../../utils/date";
 import { useHabits } from "../hooks/use-habits";
-import { getCurrentWeekDays } from "../utils/current-week";
 import AddHabitForm from "./add-habit-form";
 import HabitItem from "./habit-item";
 
 export default function HabitsWidget() {
-  const { habits, isLoading, addHabit, renameHabit, toggleToday, deleteHabit } =
-    useHabits();
-
-  const weekDays = useMemo(() => getCurrentWeekDays(), []);
-  const todayIso = getTodayIso();
+  const { habits, isLoading, addHabit, renameHabit, deleteHabit } = useHabits();
 
   return (
     <WidgetCard
@@ -39,9 +32,6 @@ export default function HabitsWidget() {
             <HabitItem
               key={habit.id}
               habit={habit}
-              weekDays={weekDays}
-              isDoneToday={habit.completedDates.includes(todayIso)}
-              onToggle={toggleToday}
               onRename={renameHabit}
               onDelete={deleteHabit}
             />
