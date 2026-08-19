@@ -66,13 +66,12 @@ src/
     ├── reminders/                    # widget "Nhắc lặp lại" (recurrence)
     ├── habits/                       # widget "Thói quen" (danh sách tên, rename/delete)
     ├── bookmarks/                    # widget "Bookmark" (filter theo category)
-    ├── settings/                     # modal cài đặt (tên, theme, accent, ảnh nền)
-    └── notes/                        # ⚠️ TỒN TẠI nhưng CHƯA mount vào dashboard-page
+    └── settings/                     # modal cài đặt (tên, theme, accent, ảnh nền)
 ```
 
 Mọi storage đi qua `utils/create-storage.ts` (`createStorage<T>(key, fallback)`), wrap
 `chrome.storage.local` + fallback `localStorage`, và `subscribe()` để các widget dùng chung
-key tự đồng bộ khi 1 nơi save. Keys: `tasks`, `reminders`, `habits`, `bookmarks`, `notes`,
+key tự đồng bộ khi 1 nơi save. Keys: `tasks`, `reminders`, `habits`, `bookmarks`,
 `settings`. **Ngoại lệ:** trạng thái ẩn/hiện cột kanban lưu bằng `localStorage` trực tiếp
 trong `todo-widget.tsx` (key `hiddenKanbanColumns`) — không theo `create-storage`.
 
@@ -126,8 +125,7 @@ type BookmarkCategory = "daily" | "study" | "reading" | "listening" | "entertain
 interface Bookmark { id: string; name: string; url: string; category: BookmarkCategory; }
 
 // features/habits/types/habit.ts
-interface Habit { id: string; name: string; completedDates: string[]; }
-// ⚠️ completedDates còn trong type (giữ data cũ) nhưng UI không còn dùng.
+interface Habit { id: string; name: string; }
 
 // features/settings/types/settings.ts
 type ThemeMode = "light" | "dark" | "auto";
@@ -160,10 +158,6 @@ lại**, **Thói quen**, **Bookmark**, cùng **header lời chào + đồng hồ
 
 ## Nợ kỹ thuật / điểm cần biết
 
-- **`features/notes/`** đã code (widget + hook + storage) nhưng **chưa mount** vào
-  `dashboard-page.tsx`. Muốn bật thì thêm `<NotesWidget />` vào grid.
-- **`habits/utils/last-7-days.ts`** = dead code (không ai import). Xoá được.
-- **`Habit.completedDates`** giữ lại data cũ nhưng UI streak đã gỡ → field không dùng.
 - **Ẩn/hiện cột kanban** dùng `localStorage` trực tiếp + có **SVG inline** trong
   `todo-toolbar.tsx` (vi phạm quy ước "không SVG inline"). Do user tự viết ở commit
   trước, chưa refactor.
@@ -174,6 +168,5 @@ lại**, **Thói quen**, **Bookmark**, cùng **header lời chào + đồng hồ
 
 - [ ] **Icon extension** — đã có `public/icons/*.png` cho UI, nhưng manifest chưa khai
       `"icons"` 16/48/128 cho khay extension.
-- [ ] Mount hoặc xoá hẳn `features/notes/`.
 - [ ] Dọn nợ kỹ thuật ở trên (localStorage → create-storage, bỏ SVG inline).
 - [ ] (Xa hơn) kéo-thả sắp xếp task, sync đa máy (`chrome.storage.sync`), publish Web Store.

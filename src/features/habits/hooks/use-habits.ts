@@ -20,7 +20,6 @@ export function useHabits(): UseHabitsResult {
     const newHabit: Habit = {
       id: crypto.randomUUID(),
       name: name.trim(),
-      completedDates: [],
     };
 
     persist([...habits, newHabit]);
