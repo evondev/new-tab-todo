@@ -52,7 +52,7 @@ export default function TodayItem({ item, onToggle, onEdit }: TodayItemProps) {
             </span>
           )}
           {item.isImportant && (
-            <span className="font-medium text-red-600 sm:hidden dark:text-red-400">
+            <span className="font-medium text-red-700 sm:hidden dark:text-red-400">
               Quan trọng
             </span>
           )}

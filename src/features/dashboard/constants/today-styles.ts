@@ -15,7 +15,7 @@ export const TODAY_WHEN_CLASS: Record<TodayWhenTone, string> = {
 };
 
 export const IMPORTANT_BADGE_CLASS =
-  "bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400";
+  "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400";
 
 export const SCOPE_BADGE_CLASS =
   "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300";

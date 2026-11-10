@@ -22,11 +22,12 @@ export interface AccentOption {
 }
 
 export const ACCENT_OPTIONS: AccentOption[] = [
-  { key: "emerald", label: "Xanh lá", base: "#10b981", hover: "#059669" },
-  { key: "blue", label: "Xanh dương", base: "#3b82f6", hover: "#2563eb" },
-  { key: "violet", label: "Tím", base: "#8b5cf6", hover: "#7c3aed" },
-  { key: "rose", label: "Đỏ", base: "#f43f5e", hover: "#e11d48" },
-  { key: "amber", label: "Vàng", base: "#f59e0b", hover: "#d97706" },
+  // Bậc 600–700 để chữ trắng trên nền nhấn (và chữ nhấn trên nền trắng) đạt 4.5:1.
+  { key: "emerald", label: "Xanh lá", base: "#047857", hover: "#065f46" },
+  { key: "blue", label: "Xanh dương", base: "#2563eb", hover: "#1d4ed8" },
+  { key: "violet", label: "Tím", base: "#7c3aed", hover: "#6d28d9" },
+  { key: "rose", label: "Đỏ", base: "#e11d48", hover: "#be123c" },
+  { key: "amber", label: "Vàng", base: "#b45309", hover: "#92400e" },
   { key: "slate", label: "Xám", base: "#0f172a", hover: "#1e293b" },
 ];
 

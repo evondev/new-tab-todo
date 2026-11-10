@@ -28,6 +28,16 @@ export function addMonths(date: Date, amount: number): Date {
   return new Date(date.getFullYear(), date.getMonth() + amount, date.getDate());
 }
 
+const WEEKDAY_SHORT_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+
+// "T6, 13/11", thêm " · 19:30" khi có giờ.
+export function formatShortDate(iso: string, time: string | null = null): string {
+  const date = parseIsoDate(iso);
+  const dateLabel = `${WEEKDAY_SHORT_LABELS[date.getDay()]}, ${date.getDate()}/${date.getMonth() + 1}`;
+
+  return time ? `${dateLabel} · ${time}` : dateLabel;
+}
+
 // Số ngày từ hôm nay tới ngày iso (dương = tương lai, âm = quá khứ).
 export function daysFromToday(iso: string): number {
   const today = toDateOnly(new Date()).getTime();

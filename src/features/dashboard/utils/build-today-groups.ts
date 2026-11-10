@@ -1,4 +1,4 @@
-import { daysFromToday, getTodayIso } from "../../../utils/date";
+import { daysFromToday, formatShortDate, getTodayIso } from "../../../utils/date";
 import { getPersonOption } from "../../reminders/constants/reminder-options";
 import type { Reminder } from "../../reminders/types/reminder";
 import { getCadenceLabel } from "../../reminders/utils/recurrence";
@@ -6,7 +6,7 @@ import { KANBAN_COLUMNS } from "../../todo/constants/kanban-columns";
 import type { Task } from "../../todo/types/task";
 import { TODAY_GROUP_LABELS } from "../constants/today-styles";
 import type { TodayGroup, TodayGroupKey, TodayItem } from "../types/today";
-import { formatOverdueLabel, formatShortDate } from "./format-today-when";
+import { formatOverdueLabel } from "./format-today-when";
 
 // Task thường (không quan trọng) chỉ hiện ở "Sắp tới" khi còn tối đa 2 ngày.
 const UPCOMING_WINDOW_DAYS = 2;

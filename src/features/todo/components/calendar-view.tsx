@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { IconButton } from "../../../components/icon-button";
 import type { Task } from "../types/task";
+import CalendarAgenda from "./calendar-agenda";
 import CalendarDayCell from "./calendar-day-cell";
 import {
   getMonthLabel,
@@ -71,7 +72,7 @@ export default function CalendarView({
         </div>
       </div>
 
-      <div className="mb-2 grid grid-cols-7 gap-2">
+      <div className="mb-2 hidden grid-cols-7 gap-2 sm:grid">
         {WEEKDAY_HEADERS.map((label) => (
           <span
             key={label}
@@ -82,7 +83,15 @@ export default function CalendarView({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-1 sm:gap-2">
+      <div className="sm:hidden">
+        <CalendarAgenda
+          cells={cells}
+          tasksByDate={tasksByDate}
+          onEditTask={onEditTask}
+        />
+      </div>
+
+      <div className="hidden grid-cols-7 gap-2 sm:grid">
         {cells.map((cell) => (
           <CalendarDayCell
             key={cell.iso}

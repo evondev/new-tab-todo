@@ -12,7 +12,7 @@
   --surface: #ffffff;
   --border: #eff0f0;
   --border-card: transparent;
-  --muted: #828282;
+  --muted: #6b6b6b; /* 5.3:1 trên trắng, 4.9:1 trên --background */
 
   /* Brand / màu chủ đạo do người dùng chọn — set lại trong use-settings. */
   --brand: #0f172a;

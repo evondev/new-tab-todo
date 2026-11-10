@@ -65,7 +65,7 @@ export default function ReminderItem({
         <p className="mt-0.5 truncate text-xs text-muted">
           {getCadenceLabel(reminder.interval, reminder.unit)} ·{" "}
           {isDoneToday ? (
-            <span className="font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="font-medium text-emerald-700 dark:text-emerald-400">
               Đã xong hôm nay
             </span>
           ) : (
