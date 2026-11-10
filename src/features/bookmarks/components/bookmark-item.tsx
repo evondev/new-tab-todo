@@ -1,7 +1,7 @@
 import { IconButton } from "@/components/icon-button";
 import { Check, Copy, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { getCategoryLabel } from "../constants/categories";
+import { cn } from "../../../utils/cn";
 import type { Bookmark } from "../types/bookmark";
 import { getFaviconUrl, getHostLabel } from "../utils/favicon-url";
 
@@ -10,6 +10,12 @@ interface BookmarkItemProps {
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (id: string) => void;
 }
+
+const TILE_CLASS =
+  "flex w-full min-w-0 flex-col items-center gap-1.5 rounded-lg p-2 hover:bg-background";
+
+// Nút phụ trong ô: ẩn tới khi rê hoặc Tab vào ô.
+const TILE_ACTION_CLASS = "h-6 w-6 rounded";
 
 function openBookmark(url: string): void {
   if (
@@ -34,6 +40,7 @@ export default function BookmarkItem({
   const faviconUrl = getFaviconUrl(bookmark.url);
   const showFallback = !faviconUrl || hasImageError;
   const isFileUrl = bookmark.url.startsWith("file://");
+  const hostLabel = getHostLabel(bookmark.url);
 
   function handleCopy(): void {
     navigator.clipboard.writeText(bookmark.url).then(() => {
@@ -43,72 +50,66 @@ export default function BookmarkItem({
   }
 
   const favicon = showFallback ? (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-border text-xs font-semibold text-muted">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background text-sm font-semibold text-muted group-hover:bg-surface">
       {bookmark.name.charAt(0).toUpperCase()}
     </span>
   ) : (
     <img
       src={faviconUrl}
       alt=""
-      width={28}
-      height={28}
+      width={36}
+      height={36}
       onError={() => setHasImageError(true)}
-      className="h-7 w-7 shrink-0 rounded-full"
+      className="h-9 w-9 shrink-0 rounded-full"
     />
   );
 
   const label = (
     <>
-      <p className="truncate text-sm font-medium text-foreground">
+      {favicon}
+      <span className="w-full truncate text-center text-xs text-foreground">
         {bookmark.name}
-      </p>
-      <p className="truncate text-xs text-muted">{getHostLabel(bookmark.url)}</p>
+      </span>
     </>
   );
 
   return (
-    <li className="group flex items-center gap-3 rounded-lg px-1 py-1.5 hover:bg-background">
-      {favicon}
-
+    <li className="group relative min-w-0">
       {isFileUrl ? (
         <button
           type="button"
+          title={hostLabel}
           onClick={() => openBookmark(bookmark.url)}
-          className="min-w-0 flex-1 text-left"
+          className={cn(TILE_CLASS, "cursor-pointer")}
         >
           {label}
         </button>
       ) : (
-        <a href={bookmark.url} className="min-w-0 flex-1">
+        <a href={bookmark.url} title={hostLabel} className={TILE_CLASS}>
           {label}
         </a>
       )}
 
-      <span className="shrink-0 text-xs text-muted group-hover:hidden">
-        {getCategoryLabel(bookmark.category)}
-      </span>
-      <IconButton
-        icon={isCopied ? Check : Copy}
-        label="Copy URL"
-        onClick={handleCopy}
-        className={
-          isCopied
-            ? "hidden text-brand group-hover:inline-flex"
-            : "hidden group-hover:inline-flex"
-        }
-      />
-      <IconButton
-        icon={Pencil}
-        label="Sửa bookmark"
-        onClick={() => onEdit(bookmark)}
-        className="hidden group-hover:inline-flex"
-      />
-      <IconButton
-        icon={Trash2}
-        label="Xoá bookmark"
-        onClick={() => onDelete(bookmark.id)}
-        className="hidden hover:text-rose-500 group-hover:inline-flex"
-      />
+      <div className="pointer-events-none absolute top-0.5 right-0.5 flex gap-0.5 rounded-md bg-surface opacity-0 ring-1 ring-border transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+        <IconButton
+          icon={isCopied ? Check : Copy}
+          label="Copy URL"
+          onClick={handleCopy}
+          className={cn(TILE_ACTION_CLASS, isCopied && "text-brand")}
+        />
+        <IconButton
+          icon={Pencil}
+          label="Sửa bookmark"
+          onClick={() => onEdit(bookmark)}
+          className={TILE_ACTION_CLASS}
+        />
+        <IconButton
+          icon={Trash2}
+          label="Xoá bookmark"
+          onClick={() => onDelete(bookmark.id)}
+          className={cn(TILE_ACTION_CLASS, "hover:text-rose-500")}
+        />
+      </div>
     </li>
   );
 }

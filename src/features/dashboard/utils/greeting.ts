@@ -18,3 +18,10 @@ export function formatClock(date: Date): string {
 
   return `${hours}:${minutes}`;
 }
+
+const WEEKDAY_NAMES = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+
+// "Thứ Ba, 10/11" cạnh đồng hồ trên header.
+export function formatHeaderDate(date: Date): string {
+  return `${WEEKDAY_NAMES[date.getDay()]}, ${date.getDate()}/${date.getMonth() + 1}`;
+}

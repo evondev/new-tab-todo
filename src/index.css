@@ -33,7 +33,8 @@
   --accent-foreground: var(--foreground);
   --destructive: #e11d48;
   --destructive-foreground: #ffffff;
-  --input: var(--border);
+  /* Viền ô nhập đậm hơn --border một bậc: --border gần như tàng hình trên nền trắng. */
+  --input: #e4e4e7;
   --ring: var(--brand);
 }
 
@@ -46,6 +47,7 @@
   --border: rgba(160, 180, 220, 0.1);
   --border-card: rgba(160, 180, 220, 0.08);
   --muted: #8b93a7;
+  --input: rgba(160, 180, 220, 0.16);
 }
 
 @theme inline {

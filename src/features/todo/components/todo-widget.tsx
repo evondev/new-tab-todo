@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
 import { WidgetCard } from "../../../components/widget-card";
+import { useLocalState } from "../../../hooks/use-local-state";
 import { useTasks } from "../hooks/use-tasks";
 import type { Task, TaskStatus, TaskView } from "../types/task";
 import CalendarView from "./calendar-view";
 import KanbanBoard from "./kanban-board";
 import TaskFormModal from "./task-form-modal";
 import TodoToolbar from "./todo-toolbar";
+import { taskViewStorage } from "../utils/task-storage";
 
 const HIDDEN_COLUMNS_KEY = "hiddenKanbanColumns";
 
@@ -23,15 +25,17 @@ export default function TodoWidget() {
     tasks,
     tasksByStatus,
     isLoading,
-    addTask,
-    editTask,
+    saveTask,
     moveTask,
     deleteTask,
   } = useTasks();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalDate, setModalDate] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [view, setView] = useState<TaskView>("board");
+  const [view, setView, isViewLoading] = useLocalState<TaskView>(
+    taskViewStorage,
+    "board",
+  );
   const [hiddenColumns, setHiddenColumns] = useState<Set<TaskStatus>>(loadHiddenColumns);
 
   const openCreateModal = useCallback((initialDate: string | null): void => {
@@ -62,13 +66,9 @@ export default function TodoWidget() {
     });
   }, []);
 
-  const handleSubmit = useCallback((values: Parameters<typeof addTask>[0]): void => {
-    if (editingTask) {
-      editTask(editingTask.id, { ...values, status: values.status ?? "backlog", important: values.important ?? false, scope: values.scope ?? null });
-    } else {
-      addTask(values);
-    }
-  }, [editingTask, editTask, addTask]);
+  const handleSubmit = useCallback((values: Parameters<typeof saveTask>[1]): void => {
+    saveTask(editingTask, values);
+  }, [editingTask, saveTask]);
 
   return (
     <WidgetCard
@@ -94,7 +94,7 @@ export default function TodoWidget() {
         />
       }
     >
-      {isLoading ? (
+      {isLoading || isViewLoading ? (
         <p className="py-10 text-center text-sm text-muted">Đang tải…</p>
       ) : view === "board" ? (
         <KanbanBoard
@@ -105,7 +105,11 @@ export default function TodoWidget() {
           onDelete={deleteTask}
         />
       ) : (
-        <CalendarView tasks={tasks} onSelectDate={openCreateModal} />
+        <CalendarView
+          tasks={tasks}
+          onSelectDate={openCreateModal}
+          onEditTask={openEditModal}
+        />
       )}
 
       <TaskFormModal

@@ -1,3 +1,4 @@
+import { SkeletonRows } from "../../../components/skeleton-rows";
 import { WidgetCard } from "../../../components/widget-card";
 import { useHabits } from "../hooks/use-habits";
 import AddHabitForm from "./add-habit-form";
@@ -21,13 +22,13 @@ export default function HabitsWidget() {
       bodyClassName="flex flex-col"
     >
       {isLoading ? (
-        <p className="py-6 text-center text-sm text-muted">Đang tải…</p>
+        <SkeletonRows count={2} />
       ) : habits.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted opacity-70">
+        <p className="py-6 text-center text-sm text-muted">
           Chưa có thói quen nào
         </p>
       ) : (
-        <ul className="mb-3 flex flex-1 flex-col">
+        <ul className="flex flex-1 flex-col gap-1">
           {habits.map((habit) => (
             <HabitItem
               key={habit.id}
@@ -39,7 +40,7 @@ export default function HabitsWidget() {
         </ul>
       )}
 
-      <div className="mt-auto">
+      <div className="mt-3">
         <AddHabitForm onAdd={addHabit} />
       </div>
     </WidgetCard>

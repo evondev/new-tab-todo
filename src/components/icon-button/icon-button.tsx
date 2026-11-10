@@ -21,7 +21,7 @@ export default function IconButton({
       title={label}
       className={cn(
         "inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted transition-colors",
-        "hover:bg-background hover:text-foreground",
+        "hover:bg-foreground/8 hover:text-foreground",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400",
         "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted",
         className,

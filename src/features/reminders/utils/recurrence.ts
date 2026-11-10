@@ -71,8 +71,7 @@ export function getDueLabel(nextDueDate: string): string {
   if (diff === 0) return "Hôm nay";
   if (diff === 1) return "Ngày mai";
 
-  const date = parseIsoDate(nextDueDate);
-  return `${date.getDate()}/${date.getMonth() + 1}`;
+  return `Còn ${diff} ngày`;
 }
 
 export function getCadenceLabel(interval: number, unit: ReminderUnit): string {

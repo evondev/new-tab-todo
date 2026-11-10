@@ -1,0 +1,24 @@
+import type { TodayGroupKey, TodayWhenTone } from "../types/today";
+
+export const TODAY_GROUP_LABELS: Record<TodayGroupKey, string> = {
+  overdue: "Quá hạn",
+  today: "Hôm nay",
+  undated: "Quan trọng, chưa có ngày",
+  upcoming: "Sắp tới",
+};
+
+// Quá hạn hổ phách (cần chú ý), hôm nay đậm không màu, còn xa thì mờ.
+export const TODAY_WHEN_CLASS: Record<TodayWhenTone, string> = {
+  overdue: "font-medium text-amber-700 dark:text-amber-400",
+  today: "font-medium text-foreground",
+  upcoming: "text-muted",
+};
+
+export const IMPORTANT_BADGE_CLASS =
+  "bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400";
+
+export const SCOPE_BADGE_CLASS =
+  "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300";
+
+export const HIDDEN_ROW_ACTION_CLASS =
+  "pointer-events-none opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100";

@@ -1,16 +1,16 @@
 import { Chip } from "../../../components/chip";
-import { PERSON_OPTIONS } from "../constants/reminder-options";
-import type { ReminderPerson } from "../types/reminder";
+import { PERSON_FILTER_OPTIONS } from "../constants/reminder-options";
+import type { ReminderPersonFilter } from "../types/reminder";
 
 interface PersonFilterProps {
-  active: ReminderPerson;
-  onChange: (person: ReminderPerson) => void;
+  active: ReminderPersonFilter;
+  onChange: (person: ReminderPersonFilter) => void;
 }
 
 export default function PersonFilter({ active, onChange }: PersonFilterProps) {
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {PERSON_OPTIONS.map((option) => (
+    <div className="flex flex-wrap gap-2">
+      {PERSON_FILTER_OPTIONS.map((option) => (
         <Chip
           key={option.key}
           label={option.label}

@@ -33,7 +33,7 @@ export default function HabitItem({
   }
 
   return (
-    <li className="group flex items-center gap-3 rounded-lg px-1 py-2">
+    <li className="group flex items-center gap-3 rounded-lg px-1 py-2 hover:bg-background">
       {isEditing ? (
         <input
           value={draft}
@@ -59,13 +59,13 @@ export default function HabitItem({
           icon={Pencil}
           label="Sửa thói quen"
           onClick={startEdit}
-          className="pointer-events-none opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100"
+          className="pointer-events-none opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
         />
         <IconButton
           icon={Trash2}
           label="Xoá thói quen"
           onClick={() => onDelete(habit.id)}
-          className="pointer-events-none opacity-0 transition-opacity hover:text-rose-500 group-hover:pointer-events-auto group-hover:opacity-100"
+          className="pointer-events-none opacity-0 transition-opacity hover:text-rose-500 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
         />
       </div>
     </li>

@@ -36,6 +36,8 @@ interface UseTasksResult {
   addTask: (input: AddTaskInput) => void;
   editTask: (id: string, input: EditTaskInput) => void;
   moveTask: (id: string, direction: MoveDirection) => void;
+  completeTask: (id: string) => void;
+  saveTask: (editingTask: Task | null, input: AddTaskInput) => void;
   deleteTask: (id: string) => void;
 }
 
@@ -146,6 +148,39 @@ export function useTasks(): UseTasksResult {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, persist]);
 
+  const completeTask = useCallback(function completeTask(id: string): void {
+    persist(
+      tasks.map((task) => {
+        if (task.id !== id) return task;
+
+        return {
+          ...task,
+          status: "done",
+          completedAt: task.completedAt ?? new Date().toISOString(),
+        };
+      }),
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks, persist]);
+
+  // Form task dùng chung cho tạo mới và sửa: có task đang sửa thì sửa, không thì thêm.
+  const saveTask = useCallback(function saveTask(
+    editingTask: Task | null,
+    input: AddTaskInput,
+  ): void {
+    if (!editingTask) {
+      addTask(input);
+      return;
+    }
+
+    editTask(editingTask.id, {
+      ...input,
+      status: input.status ?? "backlog",
+      important: input.important ?? false,
+      scope: input.scope ?? null,
+    });
+  }, [addTask, editTask]);
+
   const deleteTask = useCallback(function deleteTask(id: string): void {
     persist(tasks.filter((task) => task.id !== id));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -158,6 +193,8 @@ export function useTasks(): UseTasksResult {
     addTask,
     editTask,
     moveTask,
+    completeTask,
+    saveTask,
     deleteTask,
   };
 }

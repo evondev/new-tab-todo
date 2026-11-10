@@ -1,4 +1,8 @@
-import type { ReminderPerson, ReminderUnit } from "../types/reminder";
+import type {
+  ReminderPerson,
+  ReminderPersonFilter,
+  ReminderUnit,
+} from "../types/reminder";
 
 export interface PersonOption {
   key: ReminderPerson;
@@ -27,6 +31,16 @@ export const PERSON_OPTIONS: PersonOption[] = [
       "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
     dotClass: "bg-amber-500",
   },
+];
+
+export interface PersonFilterOption {
+  key: ReminderPersonFilter;
+  label: string;
+}
+
+export const PERSON_FILTER_OPTIONS: PersonFilterOption[] = [
+  { key: "all", label: "Cả nhà" },
+  ...PERSON_OPTIONS.map((option) => ({ key: option.key, label: option.label })),
 ];
 
 export interface UnitOption {

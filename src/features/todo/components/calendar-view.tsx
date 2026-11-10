@@ -14,6 +14,7 @@ import {
 interface CalendarViewProps {
   tasks: Task[];
   onSelectDate: (iso: string) => void;
+  onEditTask: (task: Task) => void;
 }
 
 function groupTasksByDate(tasks: Task[]): Record<string, Task[]> {
@@ -30,6 +31,7 @@ function groupTasksByDate(tasks: Task[]): Record<string, Task[]> {
 export default function CalendarView({
   tasks,
   onSelectDate,
+  onEditTask,
 }: CalendarViewProps) {
   const now = new Date();
   const [current, setCurrent] = useState({
@@ -80,13 +82,14 @@ export default function CalendarView({
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {cells.map((cell) => (
           <CalendarDayCell
             key={cell.iso}
             cell={cell}
             tasks={tasksByDate[cell.iso] ?? []}
             onSelect={onSelectDate}
+            onEditTask={onEditTask}
           />
         ))}
       </div>

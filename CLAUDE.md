@@ -52,10 +52,11 @@ src/
 ├── utils/                            # cn, date (ISO helpers), create-storage, calendar-month
 └── features/
     ├── dashboard/                    # layout + tổng hợp
-    │   ├── pages/dashboard-page.tsx  # header + grid các widget; lazy-load settings modal
-    │   ├── components/               # greeting-header, alerts-widget (title "Quan trọng"), alert-item
+    │   ├── pages/dashboard-page.tsx  # header (tab Hôm nay / Kế hoạch) + nội dung theo tab; lazy-load settings
+    │   ├── components/               # greeting-header, today-widget, today-item, quick-add-form
     │   ├── hooks/use-now.ts          # đồng hồ cập nhật mỗi phút (canh đầu phút)
-    │   └── utils/                    # greeting (emoji + text theo giờ), build-alerts, format-alert-date
+    │   ├── constants/ types/         # dashboard-tabs, today-styles, storage-keys; today, dashboard
+    │   └── utils/                    # greeting, build-today-groups, format-today-when, dashboard-tab-storage
     ├── todo/                         # widget Todo (kanban)
     │   ├── components/               # todo-widget, todo-toolbar, kanban-board/-column, task-card,
     │   │                             #   task-form-modal, calendar-view, calendar-day-cell
@@ -71,23 +72,32 @@ src/
 
 Mọi storage đi qua `utils/create-storage.ts` (`createStorage<T>(key, fallback)`), wrap
 `chrome.storage.local` + fallback `localStorage`, và `subscribe()` để các widget dùng chung
-key tự đồng bộ khi 1 nơi save. Keys: `tasks`, `reminders`, `habits`, `bookmarks`,
-`settings`. **Ngoại lệ:** trạng thái ẩn/hiện cột kanban lưu bằng `localStorage` trực tiếp
+key tự đồng bộ khi 1 nơi save. Keys: `tasks`, `todoView` (view Board/Lịch đang chọn),
+`dashboardTab` (tab Hôm nay/Kế hoạch đang chọn), `reminders`, `habits`, `bookmarks`, `settings`. **Ngoại lệ:** trạng thái ẩn/hiện cột kanban lưu bằng `localStorage` trực tiếp
 trong `todo-widget.tsx` (key `hiddenKanbanColumns`) — không theo `create-storage`.
 
 ## Widget trên dashboard
+
+**Bố cục (phương án A, dựng 10/11/2026):** header có tab **Hôm nay / Kế hoạch** (nhớ tab cuối).
+Tab **Hôm nay**: widget **Hôm nay** chiếm 2/3 trái; cột phải là **Link nhanh** (bookmark dạng lưới ô),
+**Nhắc lặp lại**, **Thói quen**. Tab **Kế hoạch**: widget **Todo** (Board/Lịch) cả bề ngang.
+Wireframe gốc: `$TMPDIR/evon-design/new-tab/wireframe.html?v=a`. Brief và quyết định thiết kế: `DESIGN.md`.
+
+- **Hôm nay** (`today-widget`, thay widget "Quan trọng" cũ): ô ghi nhanh (Enter = thêm task
+  hạn hôm nay, cột Todo; nút lịch mở form đủ ngày giờ) + 4 nhóm Quá hạn / Hôm nay / Quan trọng
+  chưa có ngày / Sắp tới, gộp task và nhắc lặp lại (`utils/build-today-groups.ts`). Tick tròn đầu
+  dòng = hoàn thành task / đánh dấu nhắc đã làm (bỏ tick được trong ngày).
 
 - **Todo** (kanban): 4 cột Backlog / Todo / Doing / Done. **KHÔNG kéo-thả (drag & drop)** —
   di chuyển task giữa các cột **thủ công** bằng nút `‹ ›` trên từng card (`moveTask` theo
   `TASK_STATUS_ORDER`).
   Toolbar có 2 view **Board / Lịch**, nút **Cột** (ẩn/hiện cột), nút **Thêm task**. Modal
   task: mô tả, đánh dấu **Quan trọng**, **Phạm vi** (Tuần này / Tháng này) hoặc **ngày+giờ**
-  hết hạn. Task mới mặc định cột **Todo**.
-- **Quan trọng** (`alerts-widget`): tổng hợp từ tasks + reminders — task important/scope/sắp
-  tới hạn + reminder quá hạn/hôm nay. Nhãn ngày inline màu brand, badge (Quan trọng/Tuần
-  này/Nhắc…).
+  hết hạn. Task mới mặc định cột **Todo**. View Board/Lịch được nhớ qua các tab. Trên
+  lịch: bấm ô trống = thêm task ngày đó, bấm chip task = sửa task; task quan trọng (chưa
+  done) hiện chip đỏ (`utils/calendar-chip-class.ts`).
 - **Nhắc lặp lại** (reminders): lặp mỗi N ngày/tuần/tháng; tick "đã làm" đẩy sang lần kế,
-  **toggle được** (bỏ tick khôi phục `previousDueDate`). Filter **Tôi / Vợ / Con**, mặc định **Tôi**.
+  **toggle được** (bỏ tick khôi phục `previousDueDate`). Filter **Cả nhà / Tôi / Vợ / Con**, mặc định **Cả nhà**.
 - **Thói quen** (habits): danh sách tên + rename (double-click) / delete. *(Checkbox tick
   hôm nay và streak 7-dot đã bị gỡ theo yêu cầu user.)*
 - **Bookmark**: filter **Daily / Study / Reading / Listening / Useful**, mặc định **Daily**;

@@ -12,7 +12,7 @@ export default function CategoryFilter({
   onChange,
 }: CategoryFilterProps) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {CATEGORY_OPTIONS.map((option) => (
         <Chip
           key={option.key}

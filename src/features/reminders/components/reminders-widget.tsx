@@ -1,9 +1,10 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { Button } from "../../../components/button";
+import { IconButton } from "../../../components/icon-button";
+import { SkeletonRows } from "../../../components/skeleton-rows";
 import { WidgetCard } from "../../../components/widget-card";
 import { useReminders } from "../hooks/use-reminders";
-import type { Reminder, ReminderPerson } from "../types/reminder";
+import type { Reminder, ReminderPersonFilter } from "../types/reminder";
 import PersonFilter from "./person-filter";
 import ReminderFormModal from "./reminder-form-modal";
 import ReminderItem from "./reminder-item";
@@ -17,12 +18,12 @@ export default function RemindersWidget() {
     toggleToday,
     deleteReminder,
   } = useReminders();
-  const [activePerson, setActivePerson] = useState<ReminderPerson>("me");
+  const [activePerson, setActivePerson] = useState<ReminderPersonFilter>("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingReminder, setEditingReminder] = useState<Reminder | null>(null);
 
   const visibleReminders = reminders.filter(
-    (reminder) => reminder.person === activePerson,
+    (reminder) => activePerson === "all" || reminder.person === activePerson,
   );
 
   function openCreateModal(): void {
@@ -44,10 +45,7 @@ export default function RemindersWidget() {
   }
 
   const addAction = (
-    <Button onClick={openCreateModal} className="rounded-full px-3 py-1.5">
-      <Plus className="h-4 w-4" />
-      Thêm nhắc
-    </Button>
+    <IconButton icon={Plus} label="Thêm nhắc" onClick={openCreateModal} />
   );
 
   return (
@@ -69,13 +67,13 @@ export default function RemindersWidget() {
       </div>
 
       {isLoading ? (
-        <p className="py-6 text-center text-sm text-muted">Đang tải…</p>
+        <SkeletonRows count={3} />
       ) : visibleReminders.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted opacity-70">
+        <p className="py-6 text-center text-sm text-muted">
           Chưa có nhắc nào ở mục này
         </p>
       ) : (
-        <ul className="flex flex-col">
+        <ul className="flex flex-col gap-1">
           {visibleReminders.map((reminder) => (
             <ReminderItem
               key={reminder.id}

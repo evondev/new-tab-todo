@@ -2,6 +2,9 @@ export type ReminderUnit = "day" | "week" | "month";
 
 export type ReminderPerson = "me" | "wife" | "child";
 
+// Bộ lọc widget: một người hoặc cả nhà.
+export type ReminderPersonFilter = ReminderPerson | "all";
+
 export interface Reminder {
   id: string;
   title: string;

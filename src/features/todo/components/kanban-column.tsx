@@ -21,8 +21,8 @@ export default function KanbanColumn({
   onDelete,
 }: KanbanColumnProps) {
   return (
-    <div className="flex min-w-64 flex-1 flex-col rounded-xl bg-background p-2.5">
-      <div className="mb-2 flex items-center justify-between px-1">
+    <div className="flex min-w-60 flex-1 flex-col rounded-xl bg-background p-2.5">
+      <div className="mb-3 flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <span className={cn("h-2 w-2 rounded-full", column.dotClassName)} />
           <span className="text-sm font-semibold text-foreground">
@@ -33,11 +33,11 @@ export default function KanbanColumn({
       </div>
 
       {tasks.length === 0 ? (
-        <p className="px-1 py-4 text-center text-xs text-muted opacity-60">
+        <p className="px-1 py-4 text-center text-xs text-muted">
           Trống
         </p>
       ) : (
-        <ul className="scrollbar-clean flex max-h-88 min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
+        <ul className="flex flex-col gap-2">
           {tasks.map((task) => (
             <TaskCard
               key={task.id}

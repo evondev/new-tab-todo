@@ -35,11 +35,13 @@ export default function TaskCard({
   const canMoveNext = statusIndex < TASK_STATUS_ORDER.length - 1;
 
   return (
-    <li className="rounded-xl bg-surface p-3 ring-1 ring-border-card">
+    <li className="rounded-xl bg-surface p-4 ring-1 ring-border-card">
       <div className="flex items-start gap-1.5">
-        <p className="flex-1 text-sm font-medium text-foreground">{task.title}</p>
+        <p className="min-w-0 flex-1 text-sm font-medium text-pretty text-foreground">
+          {task.title}
+        </p>
         {task.important && (
-          <Flame className="h-4 w-4 shrink-0 fill-orange-500 text-orange-500" />
+          <Flame className="h-4 w-4 shrink-0 fill-red-500 text-red-500" />
         )}
       </div>
 
@@ -63,7 +65,7 @@ export default function TaskCard({
           </span>
         )}
         {task.scope && (
-          <span className="flex w-fit items-center rounded-md bg-orange-100 px-2 py-1 text-xs font-medium text-orange-600">
+          <span className="flex w-fit items-center rounded-md bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
             {task.scope === "week" ? "Tuần này" : "Tháng này"}
           </span>
         )}
