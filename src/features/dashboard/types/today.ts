@@ -21,6 +21,13 @@ export interface TodayItem {
   sortValue: string; // "YYYY-MM-DD HH:mm" để xếp trong nhóm
 }
 
+export interface TodayGroupStyle {
+  headingClass: string;
+  dotClass: string | null; // null = không có chấm
+  isDotPulsing: boolean;
+  rowClass: string;
+}
+
 export interface TodayGroup {
   key: TodayGroupKey;
   label: string;

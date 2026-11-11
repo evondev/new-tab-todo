@@ -8,9 +8,11 @@ import type { Reminder } from "../../reminders/types/reminder";
 import TaskFormModal from "../../todo/components/task-form-modal";
 import { useTasks } from "../../todo/hooks/use-tasks";
 import type { Task } from "../../todo/types/task";
+import { TODAY_GROUP_STYLES } from "../constants/today-styles";
 import type { TodayItem as TodayItemData } from "../types/today";
 import { buildTodayGroups, countRemaining } from "../utils/build-today-groups";
 import QuickAddForm from "./quick-add-form";
+import TodayGroupHeading from "./today-group-heading";
 import TodayItem from "./today-item";
 
 interface TaskModalState {
@@ -119,14 +121,13 @@ export default function TodayWidget({ className }: TodayWidgetProps) {
         ) : (
           groups.map((group) => (
             <div key={group.key}>
-              <h3 className="px-1 pt-3 pb-1 text-xs font-medium text-muted">
-                {group.label} · {group.items.length}
-              </h3>
+              <TodayGroupHeading group={group} />
               <ul className="flex flex-col gap-1">
                 {group.items.map((item) => (
                   <TodayItem
                     key={item.key}
                     item={item}
+                    className={TODAY_GROUP_STYLES[group.key].rowClass}
                     onToggle={() => handleToggle(item)}
                     onEdit={() => handleEdit(item)}
                   />

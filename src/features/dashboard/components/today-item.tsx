@@ -12,17 +12,23 @@ import type { TodayItem as TodayItemData } from "../types/today";
 
 interface TodayItemProps {
   item: TodayItemData;
+  className?: string;
   onToggle: () => void;
   onEdit: () => void;
 }
 
-export default function TodayItem({ item, onToggle, onEdit }: TodayItemProps) {
+export default function TodayItem({ item, className, onToggle, onEdit }: TodayItemProps) {
   const toggleLabel = getToggleLabel(item);
   const whenClass = TODAY_WHEN_CLASS[item.whenTone];
   const scopeLabel = item.scope === "week" ? "Tuần này" : "Tháng này";
 
   return (
-    <li className="group flex items-center gap-3 rounded-lg px-1 py-2 hover:bg-background">
+    <li
+      className={cn(
+        "group flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-background",
+        className,
+      )}
+    >
       <CheckCircle isChecked={item.isDone} label={toggleLabel} onToggle={onToggle} />
 
       <div className="min-w-0 flex-1">
