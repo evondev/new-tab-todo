@@ -1,50 +1,78 @@
+import { useMemo } from "react";
 import { useLocalState } from "../../../hooks/use-local-state";
 import { createStorage } from "../../../utils/create-storage";
+import { getTodayIso } from "../../../utils/date";
+import { EMPTY_HABIT_LOG } from "../constants/streak-tiers";
 import { HABITS_STORAGE_KEY } from "../constants/storage-keys";
-import type { Habit } from "../types/habit";
+import type { Habit, HabitLog, StreakInfo } from "../types/habit";
+import { habitLogStorage } from "../utils/habit-log-storage";
+import { computeStreak, syncTodayCompletion } from "../utils/streak";
 
 interface UseHabitsResult {
   habits: Habit[];
+  checkedToday: string[];
+  streak: StreakInfo;
   isLoading: boolean;
   addHabit: (name: string) => void;
   renameHabit: (id: string, name: string) => void;
   deleteHabit: (id: string) => void;
+  toggleToday: (id: string) => void;
 }
 
 const habitStorage = createStorage<Habit[]>(HABITS_STORAGE_KEY, []);
 
 export function useHabits(): UseHabitsResult {
-  const [habits, persist, isLoading] = useLocalState<Habit[]>(habitStorage, []);
+  const [habits, persist, isHabitsLoading] = useLocalState<Habit[]>(habitStorage, []);
+  const [log, persistLog, isLogLoading] = useLocalState<HabitLog>(
+    habitLogStorage,
+    EMPTY_HABIT_LOG,
+  );
+
+  const todayIso = getTodayIso();
+  const checkedToday = log.checks[todayIso] ?? [];
+  const streak = useMemo(() => computeStreak(log, habits), [log, habits]);
+
+  // Danh sách thói quen đổi thì hôm nay có thể từ đủ thành thiếu (hoặc ngược lại).
+  function persistHabits(nextHabits: Habit[]): void {
+    persist(nextHabits);
+    persistLog(syncTodayCompletion(log, nextHabits));
+  }
 
   function addHabit(name: string): void {
-    const newHabit: Habit = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-    };
-
-    persist([...habits, newHabit]);
+    persistHabits([...habits, { id: crypto.randomUUID(), name: name.trim() }]);
   }
 
   function renameHabit(id: string, name: string): void {
     const trimmed = name.trim();
     if (!trimmed) return;
 
-    persist(
-      habits.map((habit) =>
-        habit.id === id ? { ...habit, name: trimmed } : habit,
-      ),
-    );
+    persist(habits.map((habit) => (habit.id === id ? { ...habit, name: trimmed } : habit)));
   }
 
   function deleteHabit(id: string): void {
-    persist(habits.filter((habit) => habit.id !== id));
+    persistHabits(habits.filter((habit) => habit.id !== id));
+  }
+
+  function toggleToday(id: string): void {
+    const nextChecked = checkedToday.includes(id)
+      ? checkedToday.filter((checkedId) => checkedId !== id)
+      : [...checkedToday, id];
+    const nextLog: HabitLog = {
+      ...log,
+      checks: { ...log.checks, [todayIso]: nextChecked },
+    };
+
+    persistLog(syncTodayCompletion(nextLog, habits));
   }
 
   return {
     habits,
-    isLoading,
+    checkedToday,
+    streak,
+    isLoading: isHabitsLoading || isLogLoading,
     addHabit,
     renameHabit,
     deleteHabit,
+    toggleToday,
   };
 }

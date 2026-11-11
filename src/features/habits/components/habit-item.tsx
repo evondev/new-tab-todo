@@ -1,16 +1,25 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { CheckCircle } from "../../../components/check-circle";
 import { IconButton } from "../../../components/icon-button";
+import { cn } from "../../../utils/cn";
 import type { Habit } from "../types/habit";
 
 interface HabitItemProps {
   habit: Habit;
+  isChecked: boolean;
+  onToggle: (id: string) => void;
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
 }
 
+const HIDDEN_ACTION_CLASS =
+  "pointer-events-none opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100";
+
 export default function HabitItem({
   habit,
+  isChecked,
+  onToggle,
   onRename,
   onDelete,
 }: HabitItemProps) {
@@ -34,6 +43,12 @@ export default function HabitItem({
 
   return (
     <li className="group flex items-center gap-3 rounded-lg px-1 py-2 hover:bg-background">
+      <CheckCircle
+        isChecked={isChecked}
+        label={isChecked ? "Bỏ tick hôm nay" : "Hôm nay đã làm"}
+        onToggle={() => onToggle(habit.id)}
+      />
+
       {isEditing ? (
         <input
           value={draft}
@@ -41,31 +56,29 @@ export default function HabitItem({
           onBlur={commit}
           onKeyDown={handleKeyDown}
           autoFocus
-          className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          aria-label="Tên thói quen"
+          className="h-8 min-w-0 flex-1 rounded-md border border-input bg-surface px-2 text-sm text-foreground focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none"
         />
       ) : (
-        <button
-          type="button"
+        <p
           onDoubleClick={startEdit}
           title={habit.name}
-          className="min-w-0 flex-1 cursor-text truncate text-left text-sm font-medium text-foreground transition-colors"
+          className={cn(
+            "min-w-0 flex-1 truncate text-sm font-medium text-foreground",
+            isChecked && "text-muted line-through",
+          )}
         >
           {habit.name}
-        </button>
+        </p>
       )}
 
       <div className="flex items-center gap-0.5">
-        <IconButton
-          icon={Pencil}
-          label="Sửa thói quen"
-          onClick={startEdit}
-          className="pointer-events-none opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
-        />
+        <IconButton icon={Pencil} label="Sửa thói quen" onClick={startEdit} className={HIDDEN_ACTION_CLASS} />
         <IconButton
           icon={Trash2}
           label="Xoá thói quen"
           onClick={() => onDelete(habit.id)}
-          className="pointer-events-none opacity-0 transition-opacity hover:text-rose-500 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100"
+          className={cn(HIDDEN_ACTION_CLASS, "hover:text-rose-500")}
         />
       </div>
     </li>

@@ -3,9 +3,19 @@ import { WidgetCard } from "../../../components/widget-card";
 import { useHabits } from "../hooks/use-habits";
 import AddHabitForm from "./add-habit-form";
 import HabitItem from "./habit-item";
+import StreakHero from "./streak-hero";
 
 export default function HabitsWidget() {
-  const { habits, isLoading, addHabit, renameHabit, deleteHabit } = useHabits();
+  const {
+    habits,
+    checkedToday,
+    streak,
+    isLoading,
+    addHabit,
+    renameHabit,
+    deleteHabit,
+    toggleToday,
+  } = useHabits();
 
   return (
     <WidgetCard
@@ -22,22 +32,30 @@ export default function HabitsWidget() {
       bodyClassName="flex flex-col"
     >
       {isLoading ? (
-        <SkeletonRows count={2} />
-      ) : habits.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted">
-          Chưa có thói quen nào
-        </p>
+        <SkeletonRows count={3} />
       ) : (
-        <ul className="flex flex-1 flex-col gap-1">
-          {habits.map((habit) => (
-            <HabitItem
-              key={habit.id}
-              habit={habit}
-              onRename={renameHabit}
-              onDelete={deleteHabit}
-            />
-          ))}
-        </ul>
+        <>
+          <StreakHero streak={streak} />
+
+          {habits.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted">
+              Chưa có thói quen nào. Thói quen xấu thì ghi dạng "Không …", tick là hôm nay giữ được.
+            </p>
+          ) : (
+            <ul className="flex flex-1 flex-col gap-1">
+              {habits.map((habit) => (
+                <HabitItem
+                  key={habit.id}
+                  habit={habit}
+                  isChecked={checkedToday.includes(habit.id)}
+                  onToggle={toggleToday}
+                  onRename={renameHabit}
+                  onDelete={deleteHabit}
+                />
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       <div className="mt-3">
