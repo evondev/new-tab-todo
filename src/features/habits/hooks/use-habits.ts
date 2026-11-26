@@ -6,11 +6,12 @@ import { EMPTY_HABIT_LOG } from "../constants/streak-tiers";
 import { HABITS_STORAGE_KEY } from "../constants/storage-keys";
 import type { Habit, HabitLog, StreakInfo } from "../types/habit";
 import { habitLogStorage } from "../utils/habit-log-storage";
-import { computeStreak, syncTodayCompletion } from "../utils/streak";
+import { computeStreak, countMissedDays, syncTodayCompletion } from "../utils/streak";
 
 interface UseHabitsResult {
   habits: Habit[];
   checkedToday: string[];
+  missedDaysById: Record<string, number>;
   streak: StreakInfo;
   isLoading: boolean;
   addHabit: (name: string) => void;
@@ -24,7 +25,11 @@ const habitStorage = createStorage<Habit[]>(HABITS_STORAGE_KEY, []);
 
 // Thói quen lưu trước khi có "bắt buộc" thì coi là tuỳ chọn.
 function migrateHabits(loaded: Habit[]): Habit[] {
-  return loaded.map((habit) => ({ ...habit, isRequired: habit.isRequired ?? false }));
+  return loaded.map((habit) => ({
+    ...habit,
+    isRequired: habit.isRequired ?? false,
+    createdAt: habit.createdAt ?? null,
+  }));
 }
 
 export function useHabits(): UseHabitsResult {
@@ -41,6 +46,10 @@ export function useHabits(): UseHabitsResult {
   const todayIso = getTodayIso();
   const checkedToday = log.checks[todayIso] ?? [];
   const streak = useMemo(() => computeStreak(log, habits), [log, habits]);
+  const missedDaysById = useMemo(
+    () => Object.fromEntries(habits.map((habit) => [habit.id, countMissedDays(log, habit)])),
+    [log, habits],
+  );
 
   // Danh sách thói quen đổi thì hôm nay có thể từ đủ thành thiếu (hoặc ngược lại).
   function persistHabits(nextHabits: Habit[]): void {
@@ -49,7 +58,10 @@ export function useHabits(): UseHabitsResult {
   }
 
   function addHabit(name: string): void {
-    persistHabits([...habits, { id: crypto.randomUUID(), name: name.trim(), isRequired: false }]);
+    persistHabits([
+      ...habits,
+      { id: crypto.randomUUID(), name: name.trim(), isRequired: false, createdAt: todayIso },
+    ]);
   }
 
   function renameHabit(id: string, name: string): void {
@@ -85,6 +97,7 @@ export function useHabits(): UseHabitsResult {
   return {
     habits,
     checkedToday,
+    missedDaysById,
     streak,
     isLoading: isHabitsLoading || isLogLoading,
     addHabit,

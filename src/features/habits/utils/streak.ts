@@ -66,6 +66,33 @@ export function syncTodayCompletion(log: HabitLog, habits: Habit[]): HabitLog {
   return { ...log, completedDays };
 }
 
+// Ngày bắt đầu theo dõi một thói quen: ngày tạo, hoặc (thói quen cũ) ngày đầu tiên có trong nhật ký.
+function getTrackingStart(log: HabitLog, habit: Habit): string | null {
+  if (habit.createdAt) return habit.createdAt;
+
+  const loggedDays = Object.keys(log.checks).sort();
+
+  return loggedDays[0] ?? null;
+}
+
+// Số ngày bỏ lỡ liên tiếp tính lùi từ hôm qua; đã tick hôm nay thì coi như làm lại, trả 0.
+export function countMissedDays(log: HabitLog, habit: Habit): number {
+  const todayIso = getTodayIso();
+  const startIso = getTrackingStart(log, habit);
+
+  if (!startIso || (log.checks[todayIso] ?? []).includes(habit.id)) return 0;
+
+  let missed = 0;
+  let cursor = shiftIso(todayIso, -1);
+
+  while (cursor >= startIso && !(log.checks[cursor] ?? []).includes(habit.id)) {
+    missed += 1;
+    cursor = shiftIso(cursor, -1);
+  }
+
+  return missed;
+}
+
 export function computeStreak(log: HabitLog, habits: Habit[]): StreakInfo {
   const todayIso = getTodayIso();
   const yesterdayIso = shiftIso(todayIso, -1);

@@ -2,6 +2,7 @@ export interface Habit {
   id: string;
   name: string;
   isRequired: boolean; // bắt buộc: có thói quen bắt buộc thì phải tick đủ chúng mới giữ streak
+  createdAt: string | null; // "YYYY-MM-DD"; null = thói quen cũ, tạo trước khi lưu ngày tạo
 }
 
 // Nhật ký tick theo ngày. completedDays chốt ngày đã tick ĐỦ tại thời điểm tick,

@@ -9,6 +9,7 @@ export default function HabitsWidget() {
   const {
     habits,
     checkedToday,
+    missedDaysById,
     streak,
     isLoading,
     addHabit,
@@ -50,6 +51,7 @@ export default function HabitsWidget() {
                   key={habit.id}
                   habit={habit}
                   isChecked={checkedToday.includes(habit.id)}
+                  missedDays={missedDaysById[habit.id] ?? 0}
                   onToggle={toggleToday}
                   onToggleRequired={toggleRequired}
                   onRename={renameHabit}

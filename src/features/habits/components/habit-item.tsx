@@ -8,6 +8,7 @@ import type { Habit } from "../types/habit";
 interface HabitItemProps {
   habit: Habit;
   isChecked: boolean;
+  missedDays: number;
   onToggle: (id: string) => void;
   onToggleRequired: (id: string) => void;
   onRename: (id: string, name: string) => void;
@@ -20,6 +21,7 @@ const HIDDEN_ACTION_CLASS =
 export default function HabitItem({
   habit,
   isChecked,
+  missedDays,
   onToggle,
   onToggleRequired,
   onRename,
@@ -62,22 +64,34 @@ export default function HabitItem({
           className="h-8 min-w-0 flex-1 rounded-md border border-input bg-surface px-2 text-sm text-foreground focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none"
         />
       ) : (
-        <p
-          onDoubleClick={startEdit}
-          title={habit.name}
-          className={cn(
-            "min-w-0 flex-1 truncate text-sm font-medium text-foreground",
-            isChecked && "text-muted line-through",
-          )}
-        >
-          {habit.name}
-        </p>
-      )}
+        // Đủ chỗ thì badge đứng cuối dòng; cột hẹp thì badge xuống dòng dưới tên, không cắt tên.
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+          <p
+            onDoubleClick={startEdit}
+            title={habit.name}
+            className={cn(
+              "min-w-0 flex-1 basis-40 truncate text-sm font-medium text-foreground",
+              isChecked && "text-muted line-through",
+            )}
+          >
+            {habit.name}
+          </p>
 
-      {habit.isRequired && !isEditing && (
-        <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
-          Bắt buộc
-        </span>
+          {(missedDays > 0 || habit.isRequired) && (
+            <div className="flex shrink-0 items-center gap-2">
+              {missedDays > 0 && (
+                <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-400">
+                  Miss {missedDays} ngày
+                </span>
+              )}
+              {habit.isRequired && (
+                <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
+                  Bắt buộc
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       <div className="flex items-center gap-0.5">
