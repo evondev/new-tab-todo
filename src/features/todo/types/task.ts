@@ -13,6 +13,7 @@ export interface Task {
   status: TaskStatus;
   important: boolean;
   scope: TaskScope;
+  meetingUrl: string | null; // link Google Meet / Zoom…, null = không có
   createdAt: string; // ISO datetime
   completedAt: string | null;
 }

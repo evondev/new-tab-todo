@@ -15,6 +15,7 @@ interface AddTaskInput {
   status?: TaskStatus;
   important?: boolean;
   scope?: TaskScope;
+  meetingUrl?: string | null;
 }
 
 interface EditTaskInput {
@@ -25,6 +26,7 @@ interface EditTaskInput {
   status: TaskStatus;
   important: boolean;
   scope: TaskScope;
+  meetingUrl: string | null;
 }
 
 type TasksByStatus = Record<TaskStatus, Task[]>;
@@ -85,6 +87,7 @@ export function useTasks(): UseTasksResult {
     status = "backlog",
     important = false,
     scope = null,
+    meetingUrl = null,
   }: AddTaskInput): void {
     const newTask: Task = {
       id: crypto.randomUUID(),
@@ -95,6 +98,7 @@ export function useTasks(): UseTasksResult {
       status,
       important,
       scope,
+      meetingUrl,
       createdAt: new Date().toISOString(),
       completedAt: status === "done" ? new Date().toISOString() : null,
     };
@@ -105,7 +109,7 @@ export function useTasks(): UseTasksResult {
 
   const editTask = useCallback(function editTask(
     id: string,
-    { title, description, dueDate, dueTime, status, important, scope }: EditTaskInput,
+    { title, description, dueDate, dueTime, status, important, scope, meetingUrl }: EditTaskInput,
   ): void {
     persist(
       tasks.map((task) => {
@@ -120,6 +124,7 @@ export function useTasks(): UseTasksResult {
           status,
           important,
           scope,
+          meetingUrl,
           completedAt:
             status === "done"
               ? (task.completedAt ?? new Date().toISOString())
@@ -178,6 +183,7 @@ export function useTasks(): UseTasksResult {
       status: input.status ?? "backlog",
       important: input.important ?? false,
       scope: input.scope ?? null,
+      meetingUrl: input.meetingUrl ?? null,
     });
   }, [addTask, editTask]);
 

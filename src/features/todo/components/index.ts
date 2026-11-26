@@ -7,3 +7,4 @@ export { default as TaskFormModal } from "./task-form-modal";
 export { default as CalendarView } from "./calendar-view";
 export { default as CalendarDayCell } from "./calendar-day-cell";
 export { default as CalendarAgenda } from "./calendar-agenda";
+export { default as MeetingHoverCard } from "./meeting-hover-card";

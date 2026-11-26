@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
-import { CalendarIcon, Flame, X } from "lucide-react";
+import { CalendarIcon, Flame, Video, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/utils/cn";
 import { formatIsoDate, parseIsoDate } from "@/utils/date";
 import { KANBAN_COLUMNS } from "../constants/kanban-columns";
+import { isValidMeetingInput, normalizeMeetingUrl } from "../utils/meeting-url";
 import type { Task, TaskScope, TaskStatus } from "../types/task";
 
 interface TaskFormValues {
@@ -32,6 +33,7 @@ interface TaskFormValues {
   status: TaskStatus;
   important: boolean;
   scope: TaskScope;
+  meetingUrl: string | null;
 }
 
 interface TaskFormModalProps {
@@ -42,7 +44,7 @@ interface TaskFormModalProps {
   task?: Task | null;
 }
 
-const EMPTY_FIELDS = { title: "", description: "" };
+const EMPTY_FIELDS = { title: "", description: "", meetingUrl: "" };
 const DEFAULT_STATUS: TaskStatus = "todo";
 
 export default function TaskFormModal({
@@ -67,7 +69,11 @@ export default function TaskFormModal({
     if (!open) return;
 
     if (task) {
-      setFields({ title: task.title, description: task.description });
+      setFields({
+        title: task.title,
+        description: task.description,
+        meetingUrl: task.meetingUrl ?? "",
+      });
       setStatus(task.status);
       setIsImportant(task.important);
       setScope(task.scope);
@@ -108,6 +114,10 @@ export default function TaskFormModal({
     setFields((prev) => ({ ...prev, description: event.target.value }));
   }
 
+  function handleMeetingUrlChange(event: React.ChangeEvent<HTMLInputElement>): void {
+    setFields((prev) => ({ ...prev, meetingUrl: event.target.value }));
+  }
+
   function handleDateSelect(date: Date | undefined): void {
     setDueDate(date);
     setIsDatePickerOpen(false);
@@ -117,6 +127,7 @@ export default function TaskFormModal({
     event.preventDefault();
 
     if (!fields.title.trim()) return;
+    if (!isMeetingUrlValid) return;
 
     onSubmit({
       title: fields.title,
@@ -126,10 +137,13 @@ export default function TaskFormModal({
       status,
       important: isImportant,
       scope,
+      meetingUrl: normalizeMeetingUrl(fields.meetingUrl),
     });
     resetForm();
     onOpenChange(false);
   }
+
+  const isMeetingUrlValid = isValidMeetingInput(fields.meetingUrl);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -158,6 +172,27 @@ export default function TaskFormModal({
               onChange={handleDescriptionChange}
               placeholder="Chi tiết (tuỳ chọn)"
             />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="task-meeting-url">Link họp (tuỳ chọn)</Label>
+            <div className="relative">
+              <Video className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                id="task-meeting-url"
+                inputMode="url"
+                value={fields.meetingUrl}
+                onChange={handleMeetingUrlChange}
+                placeholder="meet.google.com/abc-defg-hij"
+                aria-invalid={!isMeetingUrlValid}
+                className={cn("pl-9", !isMeetingUrlValid && "border-rose-500")}
+              />
+            </div>
+            {!isMeetingUrlValid && (
+              <p className="text-xs text-rose-700 dark:text-rose-400">
+                Link chưa đúng, dán lại link Google Meet.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-2">
@@ -306,7 +341,7 @@ export default function TaskFormModal({
             >
               Huỷ
             </Button>
-            <Button type="submit" disabled={!fields.title.trim()}>
+            <Button type="submit" disabled={!fields.title.trim() || !isMeetingUrlValid}>
               {isEdit ? "Lưu" : "Thêm task"}
             </Button>
           </DialogFooter>

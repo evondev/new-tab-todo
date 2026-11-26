@@ -1,9 +1,12 @@
 import type { KeyboardEvent, MouseEvent } from "react";
+import { Video } from "lucide-react";
 import { Button } from "../../../components/button";
 import { cn } from "../../../utils/cn";
 import type { CalendarCell } from "../../../utils/calendar-month";
+import { parseIsoDate } from "../../../utils/date";
 import type { Task } from "../types/task";
 import { getCalendarChipClass } from "../utils/calendar-chip-class";
+import MeetingHoverCard from "./meeting-hover-card";
 
 interface CalendarDayCellProps {
   cell: CalendarCell;
@@ -22,6 +25,9 @@ export default function CalendarDayCell({
 }: CalendarDayCellProps) {
   const visibleTasks = tasks.slice(0, MAX_VISIBLE);
   const hiddenCount = tasks.length - visibleTasks.length;
+  // Ô T7, CN sát mép phải: thẻ link họp mở về bên trái để không tràn màn.
+  const weekday = parseIsoDate(cell.iso).getDay();
+  const hoverAlign = weekday === 0 || weekday === 6 ? "end" : "start";
 
   function handleCellKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     if (event.target !== event.currentTarget) return;
@@ -64,25 +70,31 @@ export default function CalendarDayCell({
 
       <div className="flex min-w-0 flex-col gap-1">
         {visibleTasks.map((task) => (
-          <Button
-            key={task.id}
-            variant="ghost"
-            title={`Sửa: ${task.title}`}
-            onClick={(event) => handleTaskClick(event, task)}
-            className="block w-full min-w-0 rounded p-0 text-left hover:ring-1 hover:ring-ring"
-          >
-            <span
-              className={cn(
-                "block truncate rounded px-1.5 py-0.5 text-xs font-medium",
-                getCalendarChipClass(task),
-              )}
+          <div key={task.id} className="group/chip relative min-w-0">
+            <Button
+              variant="ghost"
+              title={task.meetingUrl ? undefined : `Sửa: ${task.title}`}
+              onClick={(event) => handleTaskClick(event, task)}
+              className="block w-full min-w-0 rounded p-0 text-left hover:ring-1 hover:ring-ring"
             >
-              {task.dueTime && (
-                <span className="font-semibold">{task.dueTime} </span>
-              )}
-              {task.title}
-            </span>
-          </Button>
+              <span
+                className={cn(
+                  "flex min-w-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium",
+                  getCalendarChipClass(task),
+                )}
+              >
+                {task.meetingUrl && <Video className="h-3 w-3 shrink-0" />}
+                <span className="truncate">
+                  {task.dueTime && <span className="font-semibold">{task.dueTime} </span>}
+                  {task.title}
+                </span>
+              </span>
+            </Button>
+
+            {task.meetingUrl && (
+              <MeetingHoverCard url={task.meetingUrl} title={task.title} align={hoverAlign} />
+            )}
+          </div>
         ))}
 
         {hiddenCount > 0 && (

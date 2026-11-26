@@ -1,3 +1,4 @@
+import { Video } from "lucide-react";
 import { Button } from "../../../components/button";
 import { cn } from "../../../utils/cn";
 import type { CalendarCell } from "../../../utils/calendar-month";
@@ -44,23 +45,40 @@ export default function CalendarAgenda({
 
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {tasksByDate[cell.iso].map((task) => (
-              <Button
-                key={task.id}
-                variant="ghost"
-                title={`Sửa: ${task.title}`}
-                onClick={() => onEditTask(task)}
-                className="block h-auto w-full min-w-0 rounded-md p-0 text-left hover:ring-1 hover:ring-ring"
-              >
-                <span
-                  className={cn(
-                    "block rounded-md px-2 py-1.5 text-sm font-medium text-pretty",
-                    getCalendarChipClass(task),
-                  )}
+              <div key={task.id} className="flex min-w-0 items-start gap-1">
+                <Button
+                  variant="ghost"
+                  title={`Sửa: ${task.title}`}
+                  onClick={() => onEditTask(task)}
+                  className="block h-auto min-w-0 flex-1 rounded-md p-0 text-left hover:ring-1 hover:ring-ring"
                 >
-                  {task.dueTime && <span className="font-semibold">{task.dueTime} </span>}
-                  {task.title}
-                </span>
-              </Button>
+                  <span
+                    className={cn(
+                      "block rounded-md px-2 py-1.5 text-sm font-medium text-pretty",
+                      getCalendarChipClass(task),
+                    )}
+                  >
+                    {task.dueTime && (
+                      <span className="font-semibold">{task.dueTime} </span>
+                    )}
+                    {task.title}
+                  </span>
+                </Button>
+
+                {/* Màn cảm ứng không có rê chuột: link họp thành nút riêng cạnh việc. */}
+                {task.meetingUrl && (
+                  <a
+                    href={task.meetingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Mở Google Meet"
+                    title="Mở Google Meet"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand text-white hover:bg-brand-hover"
+                  >
+                    <Video className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
             ))}
           </div>
         </li>
