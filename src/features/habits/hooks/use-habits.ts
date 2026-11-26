@@ -17,12 +17,22 @@ interface UseHabitsResult {
   renameHabit: (id: string, name: string) => void;
   deleteHabit: (id: string) => void;
   toggleToday: (id: string) => void;
+  toggleRequired: (id: string) => void;
 }
 
 const habitStorage = createStorage<Habit[]>(HABITS_STORAGE_KEY, []);
 
+// Thói quen lưu trước khi có "bắt buộc" thì coi là tuỳ chọn.
+function migrateHabits(loaded: Habit[]): Habit[] {
+  return loaded.map((habit) => ({ ...habit, isRequired: habit.isRequired ?? false }));
+}
+
 export function useHabits(): UseHabitsResult {
-  const [habits, persist, isHabitsLoading] = useLocalState<Habit[]>(habitStorage, []);
+  const [habits, persist, isHabitsLoading] = useLocalState<Habit[]>(
+    habitStorage,
+    [],
+    migrateHabits,
+  );
   const [log, persistLog, isLogLoading] = useLocalState<HabitLog>(
     habitLogStorage,
     EMPTY_HABIT_LOG,
@@ -39,7 +49,7 @@ export function useHabits(): UseHabitsResult {
   }
 
   function addHabit(name: string): void {
-    persistHabits([...habits, { id: crypto.randomUUID(), name: name.trim() }]);
+    persistHabits([...habits, { id: crypto.randomUUID(), name: name.trim(), isRequired: false }]);
   }
 
   function renameHabit(id: string, name: string): void {
@@ -51,6 +61,13 @@ export function useHabits(): UseHabitsResult {
 
   function deleteHabit(id: string): void {
     persistHabits(habits.filter((habit) => habit.id !== id));
+  }
+
+  // Đổi bắt buộc / tuỳ chọn có thể làm hôm nay từ đủ thành thiếu (hoặc ngược lại).
+  function toggleRequired(id: string): void {
+    persistHabits(
+      habits.map((habit) => (habit.id === id ? { ...habit, isRequired: !habit.isRequired } : habit)),
+    );
   }
 
   function toggleToday(id: string): void {
@@ -74,5 +91,6 @@ export function useHabits(): UseHabitsResult {
     renameHabit,
     deleteHabit,
     toggleToday,
+    toggleRequired,
   };
 }

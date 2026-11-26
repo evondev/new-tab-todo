@@ -41,11 +41,18 @@ export function getNextTier(days: number): StreakTier | null {
   return STREAK_TIERS.find((tier) => days < tier.minDays) ?? null;
 }
 
-// Ngày đủ = tick hết mọi thói quen đang có. Dùng khi tick / thêm / xoá thói quen hôm nay.
+// Ngày giữ được streak:
+// - có thói quen bắt buộc: tick đủ mọi thói quen bắt buộc (thói quen tuỳ chọn không tính);
+// - không có thói quen bắt buộc: tick ít nhất 1 thói quen bất kỳ.
 export function isDayComplete(log: HabitLog, habits: Habit[], iso: string): boolean {
   const checked = log.checks[iso] ?? [];
+  const requiredHabits = habits.filter((habit) => habit.isRequired);
 
-  return habits.length > 0 && habits.every((habit) => checked.includes(habit.id));
+  if (requiredHabits.length > 0) {
+    return requiredHabits.every((habit) => checked.includes(habit.id));
+  }
+
+  return habits.some((habit) => checked.includes(habit.id));
 }
 
 // Chốt lại trạng thái đủ của hôm nay vào completedDays sau mỗi thay đổi.
@@ -64,6 +71,7 @@ export function computeStreak(log: HabitLog, habits: Habit[]): StreakInfo {
   const yesterdayIso = shiftIso(todayIso, -1);
   const completed = new Set(log.completedDays);
   const checkedToday = log.checks[todayIso] ?? [];
+  const requiredHabits = habits.filter((habit) => habit.isRequired);
 
   const isTodayComplete = completed.has(todayIso);
   const runUntilYesterday = countRunBackFrom(completed, yesterdayIso);
@@ -81,8 +89,9 @@ export function computeStreak(log: HabitLog, habits: Habit[]): StreakInfo {
     lost,
     isBroken,
     isTodayComplete,
-    doneToday: habits.filter((habit) => checkedToday.includes(habit.id)).length,
-    totalToday: habits.length,
+    totalHabits: habits.length,
+    requiredTotal: requiredHabits.length,
+    requiredRemaining: requiredHabits.filter((habit) => !checkedToday.includes(habit.id)).length,
     tier: getTierForDays(current),
     nextTier: getNextTier(current),
   };

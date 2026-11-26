@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Asterisk, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { CheckCircle } from "../../../components/check-circle";
 import { IconButton } from "../../../components/icon-button";
@@ -9,6 +9,7 @@ interface HabitItemProps {
   habit: Habit;
   isChecked: boolean;
   onToggle: (id: string) => void;
+  onToggleRequired: (id: string) => void;
   onRename: (id: string, name: string) => void;
   onDelete: (id: string) => void;
 }
@@ -20,6 +21,7 @@ export default function HabitItem({
   habit,
   isChecked,
   onToggle,
+  onToggleRequired,
   onRename,
   onDelete,
 }: HabitItemProps) {
@@ -42,7 +44,7 @@ export default function HabitItem({
   }
 
   return (
-    <li className="group flex items-center gap-3 rounded-lg px-1 py-2 hover:bg-background">
+    <li className="group flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-background">
       <CheckCircle
         isChecked={isChecked}
         label={isChecked ? "Bỏ tick hôm nay" : "Hôm nay đã làm"}
@@ -72,7 +74,19 @@ export default function HabitItem({
         </p>
       )}
 
+      {habit.isRequired && !isEditing && (
+        <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand">
+          Bắt buộc
+        </span>
+      )}
+
       <div className="flex items-center gap-0.5">
+        <IconButton
+          icon={Asterisk}
+          label={habit.isRequired ? "Bỏ bắt buộc" : "Đánh dấu bắt buộc"}
+          onClick={() => onToggleRequired(habit.id)}
+          className={cn(HIDDEN_ACTION_CLASS, habit.isRequired && "text-brand")}
+        />
         <IconButton icon={Pencil} label="Sửa thói quen" onClick={startEdit} className={HIDDEN_ACTION_CLASS} />
         <IconButton
           icon={Trash2}

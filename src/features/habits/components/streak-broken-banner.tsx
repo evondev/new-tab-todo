@@ -1,5 +1,6 @@
 import { STREAK_FLAME_IMAGE } from "../constants/streak-tiers";
 import type { StreakInfo } from "../types/habit";
+import { getRequirementText } from "../utils/streak-display";
 
 interface StreakBrokenBannerProps {
   streak: StreakInfo;
@@ -22,7 +23,7 @@ export default function StreakBrokenBanner({ streak }: StreakBrokenBannerProps) 
       <div className="min-w-0">
         <p className="text-sm font-semibold">Hôm qua bạn đã đứt chuỗi {streak.lost} ngày.</p>
         <p className="text-sm text-white/85">
-          Trang sẽ xám tới khi bạn tick đủ {streak.totalToday} thói quen hôm nay.
+          Trang sẽ xám tới khi hôm nay bạn {getRequirementText(streak)}.
         </p>
       </div>
     </div>

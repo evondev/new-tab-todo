@@ -1,20 +1,20 @@
 import { Flame } from "lucide-react";
 import type { StreakInfo } from "../types/habit";
+import { getRequirementText } from "../utils/streak-display";
 
 interface StreakStatusProps {
   streak: StreakInfo;
-  remaining: number;
 }
 
-export default function StreakStatus({ streak, remaining }: StreakStatusProps) {
-  if (streak.totalToday === 0) {
+export default function StreakStatus({ streak }: StreakStatusProps) {
+  if (streak.totalHabits === 0) {
     return <p className="mt-3 text-xs text-muted">Thêm thói quen để bắt đầu chuỗi.</p>;
   }
 
   if (streak.isBroken) {
     return (
       <p className="mt-3 text-xs font-medium text-rose-700 dark:text-rose-400">
-        Mất chuỗi {streak.lost} ngày. Tick đủ {streak.totalToday} việc hôm nay để thắp lại.
+        Mất chuỗi {streak.lost} ngày. Hôm nay {getRequirementText(streak)} để thắp lại.
       </p>
     );
   }
@@ -30,7 +30,9 @@ export default function StreakStatus({ streak, remaining }: StreakStatusProps) {
 
   return (
     <p className="mt-3 text-xs font-medium text-amber-700 dark:text-amber-400">
-      Còn {remaining}/{streak.totalToday} việc để giữ lửa hôm nay
+      {streak.requiredTotal > 0
+        ? `Còn ${streak.requiredRemaining}/${streak.requiredTotal} thói quen bắt buộc để giữ lửa hôm nay`
+        : "Tick 1 thói quen bất kỳ để giữ lửa hôm nay"}
     </p>
   );
 }

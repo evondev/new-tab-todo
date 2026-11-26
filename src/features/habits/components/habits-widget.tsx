@@ -15,6 +15,7 @@ export default function HabitsWidget() {
     renameHabit,
     deleteHabit,
     toggleToday,
+    toggleRequired,
   } = useHabits();
 
   return (
@@ -40,6 +41,7 @@ export default function HabitsWidget() {
           {habits.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">
               Chưa có thói quen nào. Thói quen xấu thì ghi dạng "Không …", tick là hôm nay giữ được.
+              Rê vào thói quen, bấm dấu * để đặt bắt buộc.
             </p>
           ) : (
             <ul className="flex flex-1 flex-col gap-1">
@@ -49,6 +51,7 @@ export default function HabitsWidget() {
                   habit={habit}
                   isChecked={checkedToday.includes(habit.id)}
                   onToggle={toggleToday}
+                  onToggleRequired={toggleRequired}
                   onRename={renameHabit}
                   onDelete={deleteHabit}
                 />

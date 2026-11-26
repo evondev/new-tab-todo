@@ -1,6 +1,7 @@
 export interface Habit {
   id: string;
   name: string;
+  isRequired: boolean; // bắt buộc: có thói quen bắt buộc thì phải tick đủ chúng mới giữ streak
 }
 
 // Nhật ký tick theo ngày. completedDays chốt ngày đã tick ĐỦ tại thời điểm tick,
@@ -22,8 +23,9 @@ export interface StreakInfo {
   lost: number; // độ dài chuỗi vừa đứt, 0 nếu không đứt
   isBroken: boolean; // hôm qua bỏ lỡ và hôm nay chưa thắp lại
   isTodayComplete: boolean;
-  doneToday: number;
-  totalToday: number;
+  totalHabits: number;
+  requiredTotal: number; // số thói quen bắt buộc, 0 = chỉ cần tick 1 thói quen bất kỳ
+  requiredRemaining: number; // số thói quen bắt buộc hôm nay chưa tick
   tier: StreakTier | null;
   nextTier: StreakTier | null;
 }

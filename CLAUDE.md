@@ -99,14 +99,19 @@ Wireframe gốc: `$TMPDIR/evon-design/new-tab/wireframe.html?v=a`. Brief và quy
   done) hiện chip đỏ (`utils/calendar-chip-class.ts`).
 - **Nhắc lặp lại** (reminders): lặp mỗi N ngày/tuần/tháng; tick "đã làm" đẩy sang lần kế,
   **toggle được** (bỏ tick khôi phục `previousDueDate`). Filter **Cả nhà / Tôi / Vợ / Con**, mặc định **Cả nhà**.
-- **Thói quen** (habits, đầu cột phải): tick từng thói quen mỗi ngày + **một streak chung**
-  (ngày tick đủ TẤT CẢ thói quen mới tính). Khối streak trên đầu widget: số ngày liên tiếp,
+- **Thói quen** (habits, đầu cột phải): tick từng thói quen mỗi ngày + **một streak chung**.
+  Ngày giữ được streak: có thói quen **Bắt buộc** (bật bằng nút * khi rê vào dòng) thì phải tick đủ
+  các thói quen bắt buộc; không có thói quen bắt buộc thì chỉ cần tick 1 thói quen bất kỳ. Khối streak trên đầu widget: số ngày liên tiếp,
   badge 10 cấp (`public/tiers/tier-1..10.png`, mốc 1/3/7/14/21/30/60/90/180/365 ngày,
   `constants/streak-tiers.ts`), kỷ lục, thanh tiến độ lên cấp kế. Thói quen xấu ghi dạng
   "Không …", tick = hôm nay giữ được. **Đứt chuỗi** (hôm qua thiếu, hôm nay chưa đủ, trước đó
   từng có ngày đủ) → cả trang xám (ảnh nền + nội dung) và banner đỏ trên cùng, tới khi tick đủ
   hôm nay. Logic thuần ở `habits/utils/streak.ts`; `completedDays` chốt ngày đủ lúc tick nên
   thêm thói quen mới không làm ngày cũ bị tính lại. Rename double-click / delete giữ nguyên.
+- **Chế độ riêng tư** (nút **Ẩn** trên header hoặc **Alt+H**): mọi tab chỉ còn ảnh nền + giờ +
+  nút "Hiện nội dung", không tên, không task/thói quen/nhắc, không banner streak. Lưu ở
+  `settings.isPrivate` nên tab mới mở cũng ẩn và các tab đang mở tự đồng bộ. Trang không vẽ gì
+  tới khi đọc xong settings để dữ liệu không lộ dù một khung hình (`dashboard-page.tsx`).
 - **Cài đặt** (modal): tên hiển thị (`boardName`), theme **Sáng / Tối / Tự động** (auto =
   6h–17h sáng, còn lại tối, tự đổi mỗi phút), màu chủ đạo (accent), ảnh nền.
 

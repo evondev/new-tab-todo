@@ -39,7 +39,7 @@ export default function ReminderItem({
   const canToggle = isDoneToday || isDue;
 
   return (
-    <li className="group flex items-center gap-3 rounded-lg px-1 py-2 hover:bg-background">
+    <li className="group flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-background">
       <CheckCircle
         isChecked={isDoneToday}
         label={isDoneToday ? "Bỏ đánh dấu đã làm" : "Đánh dấu đã làm"}

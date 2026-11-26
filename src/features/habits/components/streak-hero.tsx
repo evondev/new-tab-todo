@@ -11,7 +11,6 @@ interface StreakHeroProps {
 export default function StreakHero({ streak }: StreakHeroProps) {
   const displayTier = getDisplayTier(streak);
   const progress = getTierProgress(streak);
-  const remaining = streak.totalToday - streak.doneToday;
   const isDim = streak.isBroken || !displayTier;
 
   return (
@@ -64,7 +63,7 @@ export default function StreakHero({ streak }: StreakHeroProps) {
         </div>
       </div>
 
-      <StreakStatus streak={streak} remaining={remaining} />
+      <StreakStatus streak={streak} />
     </div>
   );
 }
