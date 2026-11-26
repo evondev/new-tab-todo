@@ -15,4 +15,5 @@ export interface Settings {
   theme: ThemeMode;
   accentColor: AccentColorKey;
   background: string; // id ảnh nền, "none" = trơn
+  isPrivate: boolean; // chế độ riêng tư: tab mới chỉ hiện đồng hồ, ẩn mọi dữ liệu
 }

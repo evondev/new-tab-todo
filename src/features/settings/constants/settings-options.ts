@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "light",
   accentColor: "slate",
   background: "none",
+  isPrivate: false,
 };
 
 export interface AccentOption {

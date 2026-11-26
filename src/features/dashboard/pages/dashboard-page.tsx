@@ -1,5 +1,5 @@
-import { Settings } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { EyeOff, Settings } from "lucide-react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Button } from "../../../components/button";
 import { SegmentedControl } from "../../../components/segmented-control";
 import { useLocalState } from "../../../hooks/use-local-state";
@@ -10,8 +10,10 @@ import { RemindersWidget } from "../../reminders/components";
 import { useSettings } from "../../settings/hooks/use-settings";
 import { TodoWidget } from "../../todo/components";
 import GreetingHeader from "../components/greeting-header";
+import PrivacyScreen from "../components/privacy-screen";
 import TodayWidget from "../components/today-widget";
 import { DASHBOARD_TAB_OPTIONS } from "../constants/dashboard-tabs";
+import { usePrivacyShortcut } from "../hooks/use-privacy-shortcut";
 import type { DashboardTab } from "../types/dashboard";
 import { dashboardTabStorage } from "../utils/dashboard-tab-storage";
 
@@ -22,7 +24,7 @@ const SettingsModal = lazy(() =>
 );
 
 export default function DashboardPage() {
-  const { settings, updateSettings } = useSettings();
+  const { settings, updateSettings, isLoading: isSettingsLoading } = useSettings();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [tab, setTab, isTabLoading] = useLocalState<DashboardTab>(
     dashboardTabStorage,
@@ -32,6 +34,19 @@ export default function DashboardPage() {
   const { streak } = useHabits();
 
   const isPlainBackground = settings.background === "none";
+
+  const togglePrivacy = useCallback((): void => {
+    updateSettings({ isPrivate: !settings.isPrivate });
+  }, [settings.isPrivate, updateSettings]);
+
+  usePrivacyShortcut(togglePrivacy);
+
+  // Chưa đọc xong Cài đặt thì chưa vẽ gì: nếu đang bật riêng tư, dữ liệu không được lộ dù chỉ một khung hình.
+  if (isSettingsLoading) return null;
+
+  if (settings.isPrivate) {
+    return <PrivacyScreen hasPhotoBackground={!isPlainBackground} onReveal={togglePrivacy} />;
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col p-3">
@@ -61,6 +76,16 @@ export default function DashboardPage() {
               value={tab}
               onChange={setTab}
             />
+            <Button
+              variant="ghost"
+              aria-label="Ẩn mọi thứ (Alt H)"
+              title="Ẩn mọi thứ (Alt H)"
+              className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 sm:px-3"
+              onClick={togglePrivacy}
+            >
+              <EyeOff className="h-4 w-4" />
+              <span className="hidden sm:inline">Ẩn</span>
+            </Button>
             <Button
               variant="ghost"
               aria-label="Cài đặt"
