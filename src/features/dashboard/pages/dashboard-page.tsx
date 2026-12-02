@@ -4,8 +4,6 @@ import { Button } from "../../../components/button";
 import { SegmentedControl } from "../../../components/segmented-control";
 import { useLocalState } from "../../../hooks/use-local-state";
 import { cn } from "../../../utils/cn";
-import { HabitsWidget, StreakBrokenBanner } from "../../habits/components";
-import { useHabits } from "../../habits/hooks/use-habits";
 import { RemindersWidget } from "../../reminders/components";
 import { useSettings } from "../../settings/hooks/use-settings";
 import { TodoWidget } from "../../todo/components";
@@ -31,8 +29,6 @@ export default function DashboardPage() {
     "today",
   );
 
-  const { streak } = useHabits();
-
   const isPlainBackground = settings.background === "none";
 
   const togglePrivacy = useCallback((): void => {
@@ -50,22 +46,10 @@ export default function DashboardPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col p-3">
-      {/* Đứt chuỗi streak: ảnh nền và cả trang chuyển xám, chỉ banner còn màu. */}
-      {streak.isBroken && (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 -z-10 backdrop-brightness-90 backdrop-grayscale"
-          />
-          <StreakBrokenBanner streak={streak} />
-        </>
-      )}
-
       <div
         className={cn(
-          "flex flex-1 flex-col rounded-3xl p-3 ring-1 ring-border-card backdrop-blur-xl transition-[filter] duration-500 sm:p-4",
+          "flex flex-1 flex-col rounded-3xl p-3 ring-1 ring-border-card backdrop-blur-xl sm:p-4",
           isPlainBackground ? "bg-surface/90" : "bg-surface/55",
-          streak.isBroken && "grayscale",
         )}
       >
         <header className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-3xl bg-surface p-2 pl-4 ring-1 ring-border-card sm:rounded-full">
@@ -109,10 +93,7 @@ export default function DashboardPage() {
         {!isTabLoading && tab === "today" && (
           <div className="grid flex-1 grid-cols-1 gap-3 lg:grid-cols-3">
             <TodayWidget className="lg:col-span-2" />
-            <div className="flex min-w-0 flex-col gap-3">
-              <HabitsWidget />
-              <RemindersWidget className="flex-1" />
-            </div>
+            <RemindersWidget />
           </div>
         )}
       </div>

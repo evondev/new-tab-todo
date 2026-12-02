@@ -65,23 +65,21 @@ src/
     │   ├── utils/                    # task-storage, task-date, migrate-tasks
     │   └── types/task.ts
     ├── reminders/                    # widget "Nhắc lặp lại" (recurrence)
-    ├── habits/                       # widget "Thói quen" (danh sách tên, rename/delete)
     └── settings/                     # modal cài đặt (tên, theme, accent, ảnh nền)
 ```
 
 Mọi storage đi qua `utils/create-storage.ts` (`createStorage<T>(key, fallback)`), wrap
 `chrome.storage.local` + fallback `localStorage`, và `subscribe()` để các widget dùng chung
 key tự đồng bộ khi 1 nơi save. Keys: `tasks`, `todoView` (view Board/Lịch đang chọn),
-`dashboardTab` (tab Hôm nay/Kế hoạch đang chọn), `reminders`, `habits`, `habitLog` (tick theo ngày +
-ngày đủ của streak), `settings`. **Ngoại lệ:** trạng thái ẩn/hiện cột kanban lưu bằng `localStorage` trực tiếp
+`dashboardTab` (tab Hôm nay/Kế hoạch đang chọn), `reminders`, `settings`. **Ngoại lệ:** trạng thái ẩn/hiện cột kanban lưu bằng `localStorage` trực tiếp
 trong `todo-widget.tsx` (key `hiddenKanbanColumns`) — không theo `create-storage`.
 
 ## Widget trên dashboard
 
 **Bố cục (phương án A, dựng 10/11/2026):** header có tab **Hôm nay / Kế hoạch** (nhớ tab cuối).
-Tab **Hôm nay**: widget **Hôm nay** chiếm 2/3 trái; cột phải là **Thói quen** (streak) và
-**Nhắc lặp lại**. *(Widget Link nhanh / Bookmark đã gỡ theo yêu cầu user, 11/11/2026; dữ liệu key
-`bookmarks` vẫn còn trong storage.)* Tab **Kế hoạch**: widget **Todo** (Board/Lịch) cả bề ngang.
+Tab **Hôm nay**: widget **Hôm nay** chiếm 2/3 trái; cột phải là **Nhắc lặp lại**.
+*(Đã gỡ theo yêu cầu user: Link nhanh / Bookmark 11/11/2026, Thói quen + streak 02/12/2026; dữ liệu
+key `bookmarks`, `habits`, `habitLog` vẫn còn trong storage.)* Tab **Kế hoạch**: widget **Todo** (Board/Lịch) cả bề ngang.
 Wireframe gốc: `$TMPDIR/evon-design/new-tab/wireframe.html?v=a`. Brief và quyết định thiết kế: `DESIGN.md`.
 
 - **Hôm nay** (`today-widget`, thay widget "Quan trọng" cũ): ô ghi nhanh (Enter = thêm task
@@ -99,20 +97,8 @@ Wireframe gốc: `$TMPDIR/evon-design/new-tab/wireframe.html?v=a`. Brief và quy
   done) hiện chip đỏ (`utils/calendar-chip-class.ts`).
 - **Nhắc lặp lại** (reminders): lặp mỗi N ngày/tuần/tháng; tick "đã làm" đẩy sang lần kế,
   **toggle được** (bỏ tick khôi phục `previousDueDate`). Filter **Cả nhà / Tôi / Vợ / Con**, mặc định **Cả nhà**.
-- **Thói quen** (habits, đầu cột phải): tick từng thói quen mỗi ngày + **một streak chung**.
-  Ngày giữ được streak: có thói quen **Bắt buộc** (bật bằng nút * khi rê vào dòng) thì phải tick đủ
-  các thói quen bắt buộc; không có thói quen bắt buộc thì chỉ cần tick 1 thói quen bất kỳ.
-  Mỗi thói quen bỏ lỡ từ hôm qua trở về trước hiện badge đỏ **Miss X ngày** (số ngày bỏ lỡ liên
-  tiếp, `countMissedDays`); tick hôm nay là badge mất. Đếm từ `createdAt` của thói quen, thói quen
-  cũ (null) đếm từ ngày đầu tiên có trong `habitLog`. Khối streak trên đầu widget: số ngày liên tiếp,
-  badge 10 cấp (`public/tiers/tier-1..10.png`, mốc 1/3/7/14/21/30/60/90/180/365 ngày,
-  `constants/streak-tiers.ts`), kỷ lục, thanh tiến độ lên cấp kế. Thói quen xấu ghi dạng
-  "Không …", tick = hôm nay giữ được. **Đứt chuỗi** (hôm qua thiếu, hôm nay chưa đủ, trước đó
-  từng có ngày đủ) → cả trang xám (ảnh nền + nội dung) và banner đỏ trên cùng, tới khi tick đủ
-  hôm nay. Logic thuần ở `habits/utils/streak.ts`; `completedDays` chốt ngày đủ lúc tick nên
-  thêm thói quen mới không làm ngày cũ bị tính lại. Rename double-click / delete giữ nguyên.
 - **Chế độ riêng tư** (nút **Ẩn** trên header hoặc **Alt+H**): mọi tab chỉ còn ảnh nền + giờ +
-  nút "Hiện nội dung", không tên, không task/thói quen/nhắc, không banner streak. Lưu ở
+  nút "Hiện nội dung", không tên, không task/nhắc. Lưu ở
   `settings.isPrivate` nên tab mới mở cũng ẩn và các tab đang mở tự đồng bộ. Trang không vẽ gì
   tới khi đọc xong settings để dữ liệu không lộ dù một khung hình (`dashboard-page.tsx`).
 - **Cài đặt** (modal): tên hiển thị (`boardName`), theme **Sáng / Tối / Tự động** (auto =
@@ -143,9 +129,6 @@ interface Reminder {
   createdAt: string;
 }
 
-// features/habits/types/habit.ts
-interface Habit { id: string; name: string; }
-
 // features/settings/types/settings.ts
 type ThemeMode = "light" | "dark" | "auto";
 interface Settings { boardName: string; theme: ThemeMode; accentColor: AccentColorKey; background: string; }
@@ -168,8 +151,8 @@ interface Settings { boardName: string; theme: ThemeMode; accentColor: AccentCol
 ✅ Build pass, `tsc --noEmit` sạch. Đã là git repo (remote `origin`, nhánh `master`,
 commit thẳng master theo thói quen repo). Đã có `README.md` cho người ngoài build & load.
 
-Dashboard 4 widget: **Hôm nay**, **Todo** (Board/Lịch, tab Kế hoạch), **Nhắc lặp
-lại**, **Thói quen** (streak), cùng **header lời chào + đồng hồ** và **Cài đặt**
+Dashboard 3 widget: **Hôm nay**, **Todo** (Board/Lịch, tab Kế hoạch), **Nhắc lặp
+lại**, cùng **header lời chào + đồng hồ** và **Cài đặt**
 (theme sáng/tối/tự động, accent, ảnh nền). Persist qua `chrome.storage.local`.
 
 ## Nợ kỹ thuật / điểm cần biết

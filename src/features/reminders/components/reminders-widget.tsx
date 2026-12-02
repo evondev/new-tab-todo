@@ -9,11 +9,7 @@ import PersonFilter from "./person-filter";
 import ReminderFormModal from "./reminder-form-modal";
 import ReminderItem from "./reminder-item";
 
-interface RemindersWidgetProps {
-  className?: string;
-}
-
-export default function RemindersWidget({ className }: RemindersWidgetProps) {
+export default function RemindersWidget() {
   const {
     reminders,
     isLoading,
@@ -65,7 +61,6 @@ export default function RemindersWidget({ className }: RemindersWidgetProps) {
         />
       }
       action={addAction}
-      className={className}
     >
       <div className="mb-3">
         <PersonFilter active={activePerson} onChange={setActivePerson} />

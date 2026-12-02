@@ -1,7 +1,7 @@
 # New Tab Todo — Personal Tracker
 
 Extension Chrome ghi đè trang **New Tab** thành dashboard cá nhân: mỗi lần mở tab
-mới (`Cmd/Ctrl+T`) là thấy ngay todo, nhắc lặp lại, thói quen, bookmark, lời chào
+mới (`Cmd/Ctrl+T`) là thấy ngay todo, nhắc lặp lại, lời chào
 theo giờ. Dữ liệu lưu **local trong máy** (`chrome.storage.local`) — không server,
 không đăng nhập.
 

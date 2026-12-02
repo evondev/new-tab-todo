@@ -1,7 +1,7 @@
 # DESIGN.md — New Tab Todo
 
 ## Brief
-- **Sản phẩm:** extension Chrome thay trang New Tab bằng dashboard cá nhân (todo, nhắc lặp lại cả nhà, thói quen, link nhanh). Lưu trong máy.
+- **Sản phẩm:** extension Chrome thay trang New Tab bằng dashboard cá nhân (todo, nhắc lặp lại cả nhà). Lưu trong máy.
 - **Cho ai:** một người hay quên việc, mở tab mới liên tục; nhắc việc theo dõi cả nhà (Tôi / Vợ / Con).
 - **Việc chính:** (1) mở tab là biết hôm nay làm gì, việc nào quá hạn trong 2–3 giây; (2) ghi nhanh việc vừa nhớ ra; (3) thỉnh thoảng sắp việc theo tuần/tháng.
 - **Nền tảng:** máy tính, laptop 1280–1440px. Màn hẹp chỉ cần không vỡ.
@@ -13,4 +13,4 @@
 
 ## Màn đã dựng
 - **New Tab chính — phương án A "Hôm nay là trang đầu"** (10/11/2026): header có tab Hôm nay / Kế hoạch;
-  tab Hôm nay = widget Hôm nay 2/3 trái + cột phải Link nhanh, Nhắc lặp lại, Thói quen; tab Kế hoạch = Todo Board/Lịch cả bề ngang.
+  tab Hôm nay = widget Hôm nay 2/3 trái + cột phải Nhắc lặp lại (Link nhanh, Thói quen đã gỡ); tab Kế hoạch = Todo Board/Lịch cả bề ngang.
